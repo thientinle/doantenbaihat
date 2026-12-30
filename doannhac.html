@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Đoán bài hát</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Montserrat:ital,wght@1,800;1,900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body data-spotlight="real" data-layout="wide" data-style="simple">
+
+  <div class="spotlight-layer" aria-hidden="true">
+    <div class="spotlight-real"><div class="spotlight-cone"></div><div class="spotlight-cone-core"></div></div>
+    <div class="spotlight-simple"></div>
+  </div>
+
+  <!-- Top-Left: Music Manager -->
+  <button class="menu-btn" id="menuBtn" aria-label="Quản lý kho nhạc" title="Quản lý kho nhạc (Thêm / Sửa / Xếp độ khó)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+    <span class="menu-badge" id="menuUnassignedBadge" hidden>0</span>
+  </button>
+
+  <!-- Score / Streak HUD -->
+  <div class="stats-hud" aria-label="Thống kê điểm số">
+    <span class="hud-stat is-streak" id="hudStreak" title="Chuỗi đoán đúng liên tiếp">🔥 0</span>
+    <span class="hud-stat is-score" id="hudScore" title="Tổng điểm">🏆 0</span>
+    <span class="hud-stat" id="hudRatio" title="Số bài đúng / tổng lượt">🎯 0/0</span>
+  </div>
+
+  <!-- Top-Right (Mobile only): Settings Bottom Sheet Trigger -->
+  <button class="mobile-filter-btn" id="mobileFilterBtn" aria-label="Cài đặt & Bộ lọc">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="6" x2="20" y2="6"></line>
+      <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
+      <line x1="4" y1="12" x2="20" y2="12"></line>
+      <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+      <line x1="4" y1="18" x2="20" y2="18"></line>
+      <circle cx="10" cy="18" r="2" fill="currentColor"></circle>
+    </svg>
+  </button>
+
+  <main class="app-layout">
+    <aside class="sidebar">
+      <div class="section-group">
+        <div class="section-label">THỂ LOẠI <span class="badge-new-subtle">MỚI</span></div>
+        <div class="dropdown-wrap" id="genreDropdown">
+          <div class="select-box" id="genreTrigger" role="button" aria-haspopup="listbox" aria-expanded="false">
+            <div class="select-left" id="genreSelectedContent"></div>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="dropdown-menu" id="genreMenu" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">Thời Đại</div>
+        <div class="dropdown-wrap" id="eraDropdown">
+          <div class="select-box" id="eraTrigger" role="button" aria-haspopup="listbox" aria-expanded="false">
+            <div class="select-left" id="eraSelectedContent"></div>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="dropdown-menu" id="eraMenu" role="listbox"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-group">
+        <div class="section-label">Độ Khó</div>
+        <div class="diff-list" id="sidebarDiffList">
+          <div class="diff-item active" data-diff="Easy">Newbie</div>
+          <div class="diff-item" data-diff="Medium">Bình Thường</div>
+          <div class="diff-item" data-diff="Hard">Oldbie</div>
+          <div class="diff-item" data-diff="Expert">Khá Niche</div>
+          <div class="diff-item" data-diff="Impossible">E Là Không thể</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <button class="reroll-btn" id="rerollAllBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        <span>Reroll all</span>
+      </button>
+    </aside>
+
+    <section class="center-stage">
+      <h1 class="logo" id="morphLogo" aria-live="polite" title="Nhấn để chuyển cụm từ">
+        <span class="prefix-stage" id="prefixStage"></span><span class="suffix-static">&nbsp;bài hát</span>
+      </h1>
+      <span class="logo-measure" id="logoMeasure" aria-hidden="true"></span>
+
+      <div class="center-controls">
+        <div class="wheel-selector-row">
+          <button class="mode-swap-btn has-tooltip" id="modeSwapBtn" aria-label="Chuyển đổi Thể loại / Thời đại">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"></polyline><path d="M3 6h18"></path><polyline points="7 22 3 18 7 14"></polyline><path d="M21 18H3"></path></svg>
+            <span class="hover-tooltip" id="modeTooltip">Hiện thời đại</span>
+          </button>
+
+          <div class="wheel-viewport-wrap" id="wheelViewportWrap">
+            <div class="wheel-indicator" aria-hidden="true">&#9660;</div>
+            <div class="wheel-viewport" id="wheelViewport"><div class="wheel-track" id="wheelTrack"></div></div>
+          </div>
+        </div>
+
+        <div class="pill-row" id="centerDiffPills">
+          <button class="diff-pill pill-easy active" data-diff="Easy">Newbie</button>
+          <button class="diff-pill pill-medium" data-diff="Medium">Bình Thường</button>
+          <button class="diff-pill pill-hard" data-diff="Hard">Oldbie</button>
+          <button class="diff-pill pill-expert" data-diff="Expert">Khá Niche</button>
+          <button class="diff-pill pill-impossible" data-diff="Impossible">E Là Không thể</button>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="timeline-bar">
+            <div class="timeline-seg seg-1"></div>
+            <div class="timeline-seg seg-2"></div>
+            <div class="timeline-seg seg-3"></div>
+            <div class="timeline-seg seg-4"></div>
+            <div class="timeline-active-edge" id="timelineFill"></div>
+            <div class="timeline-playhead" id="timelinePlayhead"></div>
+          </div>
+          <div class="timeline-marker" id="timelineMarker">
+            <div class="marker-arrow"></div>
+            <span class="marker-text" id="markerTimeText">0.1s</span>
+          </div>
+        </div>
+
+        <div class="play-area" id="playArea">
+          <div class="play-ring ring-1" aria-hidden="true"></div>
+          <div class="play-ring ring-2" aria-hidden="true"></div>
+          <button class="play-btn" id="playBtn" aria-label="Play snippet">
+            <svg class="play-icon" id="playBtnIcon" width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.75a1.25 1.25 0 0 1 1.9-.1l11.2 7.25a1.25 1.25 0 0 1 0 2.1L7.9 21.25A1.25 1.25 0 0 1 6 20.2V4.75z"/></svg>
+          </button>
+          <span class="play-timer" id="playTimer">0.1s</span>
+        </div>
+
+        <!-- Mobile Quick Action Strip -->
+        <div class="mobile-quick-row">
+          <button type="button" class="m-quick-chip" id="mQuickLang">🌐 International</button>
+          <button type="button" class="m-quick-chip is-on" id="mQuickSearch">🔎 Easy search</button>
+          <button type="button" class="m-quick-chip" id="mQuickReroll">🎲 Reroll</button>
+        </div>
+
+        <div class="guess-row">
+          <div class="input-wrap" id="inputWrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              id="trackInput"
+              placeholder="Name that track"
+              autocomplete="off"
+              spellcheck="false"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="autocompleteList"
+            />
+            <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
+          </div>
+          <button class="skip-btn" id="skipBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line></svg>
+            <span id="skipBtnLabel">Skip</span>
+          </button>
+        </div>
+
+        <div class="game-feedback" id="gameFeedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar-right">
+      <div class="right-inner">
+        <div class="section-group">
+          <div class="section-label">LANGUAGE</div>
+          <div class="dropdown-wrap" id="languageDropdown">
+            <div class="select-box" id="languageTrigger" role="button" aria-haspopup="listbox" aria-expanded="false">
+              <div class="select-left" id="languageSelectedContent"></div>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="dropdown-menu" id="languageMenu" role="listbox"></div>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <div class="section-label">SEARCH</div>
+          <div class="toggle-card" id="easySearchToggle">
+            <div class="toggle-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <span>Easy search</span>
+            </div>
+            <div class="switch"><div class="switch-knob"></div></div>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <div class="section-label">GUESS AFTER</div>
+          <div class="guess-after-grid">
+            <button class="time-chip" data-time="0.1s" data-sec="0.1" data-pct="4">0.1s</button>
+            <button class="time-chip" data-time="0.5s" data-sec="0.5" data-pct="9">0.5s</button>
+            <button class="time-chip" data-time="2s" data-sec="2" data-pct="24">2s</button>
+            <button class="time-chip" data-time="8s" data-sec="8" data-pct="58">8s</button>
+            <button class="time-chip" data-time="15s" data-sec="15" data-pct="100">15s</button>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <div class="section-label">VOLUME</div>
+          <div class="volume-wrap">
+            <input type="range" min="0" max="100" value="11" class="volume-slider" id="volumeSlider" />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="ui-options-wrap open" id="uiOptionsWrap">
+          <div class="ui-options-header" id="uiOptionsToggle" role="button" aria-expanded="true">
+            <div class="ui-options-left">
+              <span>UI options</span>
+              <span class="badge-new-accent">NEW</span>
+            </div>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+
+          <div class="ui-options-collapse">
+            <div class="ui-options-body">
+              <div class="ui-sub-group">
+                <div class="section-label">SPOTLIGHT</div>
+                <div class="ui-seg-row" data-setting="spotlight">
+                  <button type="button" class="ui-seg-btn active" data-value="real">Real</button>
+                  <button type="button" class="ui-seg-btn" data-value="simple">Simple</button>
+                </div>
+              </div>
+
+              <div class="ui-sub-group">
+                <div class="section-label">LAYOUT</div>
+                <div class="ui-seg-row" data-setting="layout">
+                  <button type="button" class="ui-seg-btn active" data-value="wide">Wide</button>
+                  <button type="button" class="ui-seg-btn has-tooltip" data-value="tight">Tight<span class="hover-tooltip">Great for TikTok</span></button>
+                </div>
+              </div>
+
+              <div class="ui-sub-group">
+                <div class="section-label">STYLE</div>
+                <div class="ui-seg-row" data-setting="style">
+                  <button type="button" class="ui-seg-btn active" data-value="simple">Simple</button>
+                  <button type="button" class="ui-seg-btn" data-value="arcade">Arcade</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Bottom-Sheet Settings & Filters Drawer -->
+  <div class="mobile-drawer-overlay" id="mobileDrawerOverlay" aria-hidden="true">
+    <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Cài đặt và bộ lọc">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <h3>Cài đặt &amp; Bộ lọc</h3>
+        <button type="button" class="drawer-close-btn" id="mobileDrawerClose" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">NGÔN NGỮ</div>
+        <div class="drawer-chips" id="mLangChips"></div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">THỂ LOẠI</div>
+        <div class="drawer-chips" id="mGenreChips"></div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">THỜI ĐẠI</div>
+        <div class="drawer-chips" id="mEraChips"></div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">ĐOÁN SAU</div>
+        <div class="drawer-chips" id="mTimeChips">
+          <button type="button" class="drawer-chip is-time" data-idx="0">0.1s</button>
+          <button type="button" class="drawer-chip is-time" data-idx="1">0.5s</button>
+          <button type="button" class="drawer-chip is-time" data-idx="2">2s</button>
+          <button type="button" class="drawer-chip is-time" data-idx="3">8s</button>
+          <button type="button" class="drawer-chip is-time" data-idx="4">15s</button>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">TÌM KIẾM GỢI Ý</div>
+        <div class="toggle-card" id="mEasySearchToggle">
+          <div class="toggle-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Easy search</span>
+          </div>
+          <div class="switch"><div class="switch-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">ÂM LƯỢNG</div>
+        <div class="volume-wrap">
+          <input type="range" min="0" max="100" value="11" class="volume-slider" id="mVolumeSlider" />
+          <span class="drawer-vol-val" id="mVolumeVal">11%</span>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">SPOTLIGHT</div>
+        <div class="ui-seg-row" id="mSpotlightSeg">
+          <button type="button" class="ui-seg-btn active" data-value="real">Real</button>
+          <button type="button" class="ui-seg-btn" data-value="simple">Simple</button>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label">STYLE</div>
+        <div class="ui-seg-row" id="mStyleSeg">
+          <button type="button" class="ui-seg-btn active" data-value="simple">Simple</button>
+          <button type="button" class="ui-seg-btn" data-value="arcade">Arcade</button>
+        </div>
+      </div>
+
+      <button type="button" class="drawer-reroll-btn" id="mRerollBtn">🎲 Reroll tất cả</button>
+    </div>
+  </div>
+
+  <div class="shortcut-bar" aria-hidden="true">
+    <span><kbd>Space</kbd>Phát / Dừng</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd>Chọn gợi ý</span>
+    <span><kbd>Enter</kbd>Đoán</span>
+    <span><kbd>→</kbd>Skip</span>
+  </div>
+
+  <script src="baihat.js"></script>
+  <script src="nhac.js"></script>
+  <script>
+    const musicManager = window.musicManager;
+    const musicPlayer = window.musicPlayer;
+
+    const DIFF_THEMES = {
+      Easy: { accent: "#1fe86d", rgb: "31, 232, 109", darkBg: "#082714", darkBorder: "#124526", contrast: "#05160b" },
+      Medium: { accent: "#eab308", rgb: "234, 179, 8", darkBg: "#261e06", darkBorder: "#4a3a0c", contrast: "#171203" },
+      Hard: { accent: "#f97316", rgb: "249, 115, 22", darkBg: "#291406", darkBorder: "#52280b", contrast: "#1c0c02" },
+      Expert: { accent: "#ef4444", rgb: "239, 68, 68", darkBg: "#290d0e", darkBorder: "#54191b", contrast: "#1c0505" },
+      Impossible: { accent: "#a855f7", rgb: "168, 85, 247", darkBg: "#1c0e2b", darkBorder: "#3c1c5c", contrast: "#11051d" }
+    };
+
+    const STATS_KEY = "doannhac_stats_v1";
+    const STAGE_POINTS = [100, 80, 60, 40, 20];
+    const DIFF_LABELS = { Easy: "Newbie", Medium: "Bình Thường", Hard: "Oldbie", Expert: "Khá Niche", Impossible: "E Là Không thể", Unassigned: "Chưa xếp" };
+
+    function loadStats() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+        return { score: Number(parsed.score) || 0, streak: Number(parsed.streak) || 0, wins: Number(parsed.wins) || 0, played: Number(parsed.played) || 0 };
+      } catch { return { score: 0, streak: 0, wins: 0, played: 0 }; }
+    }
+    const stats = loadStats();
+    const hudStreak = document.getElementById("hudStreak"), hudScore = document.getElementById("hudScore"), hudRatio = document.getElementById("hudRatio");
+    function renderStats(bump = false) {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+      if (hudStreak) hudStreak.textContent = `🔥 ${stats.streak}`;
+      if (hudScore) hudScore.textContent = `🏆 ${stats.score}`;
+      if (hudRatio) hudRatio.textContent = `🎯 ${stats.wins}/${stats.played}`;
+      if (bump) [hudStreak, hudScore].forEach((el) => { if (!el) return; el.classList.remove("is-bump"); void el.offsetWidth; el.classList.add("is-bump"); });
+    }
+    renderStats(false);
+
+    const rootEl = document.documentElement;
+    const volumeSlider = document.getElementById("volumeSlider");
+    const mVolumeSlider = document.getElementById("mVolumeSlider");
+    const mVolumeVal = document.getElementById("mVolumeVal");
+    const menuUnassignedBadge = document.getElementById("menuUnassignedBadge");
+
+    function updateMenuBadge() {
+      if (!musicManager || !menuUnassignedBadge || typeof musicManager.getUnassignedCount !== "function") return;
+      const count = musicManager.getUnassignedCount();
+      menuUnassignedBadge.textContent = count > 99 ? "99+" : String(count);
+      menuUnassignedBadge.hidden = count === 0;
+    }
+
+    function updateVolumeTrack(explicitVal = null) {
+      const val = explicitVal !== null ? Number(explicitVal) : (volumeSlider ? Number(volumeSlider.value) : 11);
+      if (volumeSlider) volumeSlider.value = String(val);
+      if (mVolumeSlider) mVolumeSlider.value = String(val);
+      if (mVolumeVal) mVolumeVal.textContent = `${val}%`;
+      const grad = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${val}%, #232824 ${val}%, #232824 100%)`;
+      if (volumeSlider) volumeSlider.style.background = grad;
+      if (mVolumeSlider) mVolumeSlider.style.background = grad;
+      if (musicPlayer) musicPlayer.setVolume(val / 100);
+    }
+
+    function applyDifficultyTheme(diff) {
+      const theme = DIFF_THEMES[diff] || DIFF_THEMES.Easy;
+      rootEl.style.setProperty("--accent", theme.accent); rootEl.style.setProperty("--accent-rgb", theme.rgb);
+      rootEl.style.setProperty("--accent-dark-bg", theme.darkBg); rootEl.style.setProperty("--accent-dark-border", theme.darkBorder);
+      rootEl.style.setProperty("--accent-contrast", theme.contrast);
+      updateVolumeTrack();
+    }
+
+    const GRID_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8c948e" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>`;
+    const GLOBE_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#828984" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`;
+
+    const GENRES = [
+      { id: "mọi thể loại", label: "Mọi Thể Loại", centerLabel: "Tất cả thể loại", icon: GRID_ICON },
+      { id: "pop", label: "Pop", centerLabel: "Pop", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f06ea9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L12.8 8.2L18 10L12.8 11.8L11 17L9.2 11.8L4 10L9.2 8.2L11 3Z"/><circle cx="18.5" cy="18" r="1.4" fill="#f06ea9" stroke="none"/></svg>` },
+      { id: "ballad", label: "Ballad", centerLabel: "Ballad", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5db7ef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>` },
+      { id: "rap", label: "Rap", centerLabel: "Rap", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e39b43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg>` },
+      { id: "indie", label: "Indie", centerLabel: "Indie", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e46954" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 4.5L15 9"/><path d="M14.5 7.5l2 2-5.5 7.5a3.5 3.5 0 0 1-5-5L14.5 7.5Z"/><circle cx="9.5" cy="14.5" r="0.8" fill="#e46954" stroke="none"/></svg>` },
+      { id: "rnb", label: "R&B", centerLabel: "R&B", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a77ee8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>` }
+    ];
+    const ERAS = [
+      { id: "any", label: "Mọi Thời Đại", centerLabel: "Mọi Thời Đại", icon: GRID_ICON },
+      { id: "classic", label: "Cổ điển", centerLabel: "Cổ điển", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4b86a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>` },
+      { id: "2000s", label: "2000s", centerLabel: "2000s", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60b8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>` },
+      { id: "2010s", label: "2010s", centerLabel: "2010s", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h2l2-5 3 10 3-14 3 12 2-3h3"/></svg>` },
+      { id: "2020s", label: "2020s", centerLabel: "2020s", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1fe86d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>` }
+    ];
+    const LANGUAGES = [
+      { id: "international", label: "International", icon: GLOBE_ICON },
+      { id: "VN", label: "Việt Nam", icon: GLOBE_ICON },
+      { id: "KR", label: "Hàn Quốc", icon: GLOBE_ICON },
+      { id: "all", label: "Tất cả quốc gia", icon: GRID_ICON }
+    ];
+
+    function normalizeGenreFilter(id) { return !id || id === "all" || id === "mọi thể loại" ? "all" : id; }
+
+    function createDropdown({ wrapId, triggerId, contentId, menuId, items, initialId, onSelect }) {
+      const wrap = document.getElementById(wrapId), trigger = document.getElementById(triggerId);
+      const content = document.getElementById(contentId), menu = document.getElementById(menuId);
+      let currentId = initialId;
+      function render() {
+        if (!content || !menu) return;
+        const current = items.find((it) => it.id === currentId) || items[0];
+        content.innerHTML = `${current.icon}<span>${current.label}</span>`;
+        menu.innerHTML = "";
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = `dropdown-option ${item.id === currentId ? "active" : ""}`;
+          btn.setAttribute("role", "option"); btn.setAttribute("aria-selected", item.id === currentId ? "true" : "false");
+          btn.innerHTML = `${item.icon}<span>${item.label}</span>`;
+          btn.addEventListener("click", (e) => { e.stopPropagation(); setValue(item.id, true); close(); });
+          menu.appendChild(btn);
+        });
+      }
+      function setValue(id, notify = false) { currentId = id; render(); if (typeof syncMobileDrawerUI === "function") syncMobileDrawerUI(); if (notify && onSelect) onSelect(id); }
+      function open() { if (!wrap || !trigger) return; closeAllDropdowns(wrap); wrap.classList.add("open"); trigger.classList.add("is-open"); trigger.setAttribute("aria-expanded", "true"); }
+      function close() { if (!wrap || !trigger) return; wrap.classList.remove("open"); trigger.classList.remove("is-open"); trigger.setAttribute("aria-expanded", "false"); }
+      trigger?.addEventListener("click", (e) => { e.stopPropagation(); wrap.classList.contains("open") ? close() : open(); });
+      render();
+      return { wrap, setValue, open, close, getId: () => currentId };
+    }
+
+    const dropdownControllers = [];
+    function closeAllDropdowns(exceptWrap = null) { dropdownControllers.forEach((ctrl) => { if (ctrl.wrap && ctrl.wrap !== exceptWrap) ctrl.close(); }); }
+    const genreDropdownCtrl = createDropdown({
+      wrapId: "genreDropdown", triggerId: "genreTrigger", contentId: "genreSelectedContent", menuId: "genreMenu", items: GENRES, initialId: "mọi thể loại",
+      onSelect: (id) => { const idx = GENRES.findIndex((g) => g.id === id); if (idx === -1) return; selectedIndexByMode.genres = idx; if (currentMode !== "genres") switchMode("genres", idx); else snapWheelToNearestIndex(idx, false); loadNextRound(); }
+    });
+    const eraDropdownCtrl = createDropdown({
+      wrapId: "eraDropdown", triggerId: "eraTrigger", contentId: "eraSelectedContent", menuId: "eraMenu", items: ERAS, initialId: "any",
+      onSelect: (id) => { const idx = ERAS.findIndex((e) => e.id === id); if (idx === -1) return; selectedIndexByMode.eras = idx; if (currentMode !== "eras") switchMode("eras", idx); else snapWheelToNearestIndex(idx, false); loadNextRound(); }
+    });
+    const languageDropdownCtrl = createDropdown({
+      wrapId: "languageDropdown", triggerId: "languageTrigger", contentId: "languageSelectedContent", menuId: "languageMenu", items: LANGUAGES, initialId: "international",
+      onSelect: () => loadNextRound()
+    });
+    dropdownControllers.push(genreDropdownCtrl, eraDropdownCtrl, languageDropdownCtrl);
+    document.addEventListener("click", (e) => { if (!dropdownControllers.some((c) => c.wrap && c.wrap.contains(e.target))) closeAllDropdowns(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAllDropdowns(); closeMobileDrawer(); } });
+
+    // Wheel Picker
+    const STIFFNESS = 300, DAMPING = 30, POOL_HALF = 4;
+    const modeSwapBtn = document.getElementById("modeSwapBtn"), modeTooltip = document.getElementById("modeTooltip");
+    const wheelViewportWrap = document.getElementById("wheelViewportWrap"), wheelViewport = document.getElementById("wheelViewport"), wheelTrack = document.getElementById("wheelTrack");
+    let currentMode = "genres";
+    const selectedIndexByMode = { genres: 0, eras: 0 };
+    const wheel = { pos: 0, vel: 0, targetSlot: 0, isDragging: false, rafId: null, lastTime: 0 };
+    const slotPool = [];
+    for (let i = -POOL_HALF; i <= POOL_HALF; i++) { const el = document.createElement("div"); el.className = "wheel-item"; wheelTrack?.appendChild(el); slotPool.push(el); }
+    function getSlotWidth() { return window.innerWidth <= 480 ? 112 : document.body.getAttribute("data-layout") === "tight" ? 116 : 138; }
+    function getActiveList() { return currentMode === "genres" ? GENRES : ERAS; }
+    function mod(n, m) { return ((n % m) + m) % m; }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    let wheelReloadTimer = null;
+    function syncSidebarWithSlot(slot, triggerReload = true) {
+      const list = getActiveList(), itemIdx = mod(slot, list.length), prevIdx = selectedIndexByMode[currentMode];
+      selectedIndexByMode[currentMode] = itemIdx;
+      if (currentMode === "genres") genreDropdownCtrl.setValue(list[itemIdx].id, false); else eraDropdownCtrl.setValue(list[itemIdx].id, false);
+      if (triggerReload && prevIdx !== itemIdx) { clearTimeout(wheelReloadTimer); wheelReloadTimer = setTimeout(() => loadNextRound(), 220); }
+    }
+    function renderWheelFrame() {
+      const slotW = getSlotWidth(), list = getActiveList(), len = list.length, centerSlot = Math.round(wheel.pos / slotW);
+      for (let i = 0; i < slotPool.length; i++) {
+        const slotIndex = centerSlot + (i - POOL_HALF), item = list[mod(slotIndex, len)], el = slotPool[i];
+        const x = slotIndex * slotW - wheel.pos, dist = Math.min(Math.abs(x) / slotW, 1), scale = lerp(1.05, 0.95, dist);
+        const r = Math.round(lerp(255, 110, dist)), g = Math.round(lerp(255, 110, dist)), b = Math.round(lerp(255, 115, dist));
+        el.textContent = item.centerLabel; el.dataset.slot = String(slotIndex); el.style.width = `${slotW}px`;
+        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), 0, 0) scale(${scale.toFixed(4)})`;
+        el.style.color = `rgb(${r}, ${g}, ${b})`; el.style.fontWeight = dist < 0.35 ? "700" : "500";
+      }
+    }
+    function startSpringLoop() {
+      if (wheel.rafId !== null) return;
+      wheel.lastTime = performance.now();
+      const tick = (now) => {
+        const slotW = getSlotWidth(), dt = Math.min((now - wheel.lastTime) / 1000, 0.032) || 0.016; wheel.lastTime = now;
+        if (wheel.isDragging) { renderWheelFrame(); wheel.rafId = requestAnimationFrame(tick); return; }
+        const targetX = wheel.targetSlot * slotW, displacement = wheel.pos - targetX;
+        wheel.vel += (-STIFFNESS * displacement - DAMPING * wheel.vel) * dt; wheel.pos += wheel.vel * dt; renderWheelFrame();
+        if (Math.abs(displacement) < 0.12 && Math.abs(wheel.vel) < 0.4) { const ns = mod(wheel.targetSlot, getActiveList().length); wheel.targetSlot = ns; wheel.pos = ns * slotW; wheel.vel = 0; renderWheelFrame(); wheel.rafId = null; return; }
+        wheel.rafId = requestAnimationFrame(tick);
+      };
+      wheel.rafId = requestAnimationFrame(tick);
+    }
+    function snapWheelToSlot(slot, triggerReload = true) { wheel.targetSlot = slot; syncSidebarWithSlot(slot, triggerReload); startSpringLoop(); }
+    function snapWheelToNearestIndex(targetIdx, triggerReload = true) { const len = getActiveList().length, cur = wheel.targetSlot; let d = targetIdx - mod(cur, len); if (d > len / 2) d -= len; if (d < -len / 2) d += len; snapWheelToSlot(cur + d, triggerReload); }
+    function switchMode(nextMode, explicitIndex = null) {
+      if (nextMode === currentMode) return; currentMode = nextMode;
+      const isEra = currentMode === "eras"; modeSwapBtn?.classList.toggle("is-era", isEra); if (modeTooltip) modeTooltip.textContent = isEra ? "Hiện thể loại" : "Hiện thời đại";
+      wheelTrack?.classList.add("is-switching");
+      setTimeout(() => { const slotW = getSlotWidth(), ti = explicitIndex !== null ? explicitIndex : selectedIndexByMode[currentMode]; if (wheel.rafId) cancelAnimationFrame(wheel.rafId); wheel.rafId = null; wheel.vel = 0; wheel.targetSlot = ti; wheel.pos = ti * slotW; renderWheelFrame(); requestAnimationFrame(() => wheelTrack?.classList.remove("is-switching")); }, 150);
+    }
+    modeSwapBtn?.addEventListener("click", () => switchMode(currentMode === "genres" ? "eras" : "genres"));
+    let pointerDown = false, dragStartX = 0, lastPointerX = 0, lastMoveTime = 0, dragMoved = false, holdTimer = null, holdRepeat = null;
+    function clearWheelHold() { clearTimeout(holdTimer); clearInterval(holdRepeat); holdTimer = null; holdRepeat = null; }
+    wheelViewport?.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      pointerDown = true; dragMoved = false; wheel.isDragging = true; wheel.vel = 0; dragStartX = e.clientX; lastPointerX = e.clientX; lastMoveTime = performance.now();
+      wheelViewport.classList.add("is-dragging"); wheelViewportWrap?.classList.add("is-active"); wheelViewport.setPointerCapture(e.pointerId); startSpringLoop();
+      const ci = e.target.closest(".wheel-item"), hd = ci && Number(ci.dataset.slot) < wheel.targetSlot ? -1 : 1;
+      clearWheelHold(); holdTimer = setTimeout(() => { if (!pointerDown || dragMoved) return; dragMoved = true; wheel.isDragging = false; snapWheelToSlot(wheel.targetSlot + hd); holdRepeat = setInterval(() => { if (pointerDown) snapWheelToSlot(wheel.targetSlot + hd); }, 240); }, 360);
+    });
+    wheelViewport?.addEventListener("pointermove", (e) => {
+      if (!pointerDown) return; const now = performance.now(), dx = e.clientX - lastPointerX, dt = Math.max((now - lastMoveTime) / 1000, 0.004);
+      if (Math.abs(e.clientX - dragStartX) > 5) { dragMoved = true; clearWheelHold(); wheel.isDragging = true; }
+      if (wheel.isDragging) { wheel.pos -= dx; wheel.vel = wheel.vel * 0.55 + Math.max(-2200, Math.min(2200, -dx / dt)) * 0.45; }
+      lastPointerX = e.clientX; lastMoveTime = now;
+    });
+    function releaseWheelPointer(e) {
+      if (!pointerDown) return; pointerDown = false; clearWheelHold(); wheel.isDragging = false; wheelViewport?.classList.remove("is-dragging"); wheelViewportWrap?.classList.remove("is-active");
+      if (!dragMoved) { const ce = document.elementFromPoint(e.clientX, e.clientY)?.closest(".wheel-item"); if (ce && ce.dataset.slot !== undefined) { snapWheelToSlot(Number(ce.dataset.slot)); return; } }
+      snapWheelToSlot(Math.round((wheel.pos + wheel.vel * 0.11) / getSlotWidth()));
+    }
+    wheelViewport?.addEventListener("pointerup", releaseWheelPointer); wheelViewport?.addEventListener("pointercancel", releaseWheelPointer);
+    let wheelAccum = 0, lastWheelStepAt = 0;
+    wheelViewport?.addEventListener("wheel", (e) => {
+      e.preventDefault(); const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (delta === 0) return;
+      const now = performance.now(); wheelAccum += delta;
+      if (now - lastWheelStepAt > 90 && Math.abs(wheelAccum) >= 16) { const step = wheelAccum > 0 ? 1 : -1; wheel.vel += step * 240; snapWheelToSlot(wheel.targetSlot + step); lastWheelStepAt = now; wheelAccum = 0; }
+    }, { passive: false });
+    renderWheelFrame();
+
+    // Kinetic Logo
+    const LOGO_PREFIXES = ["Đoán", "Điền vào"], MORPH_DURATION = 550, MORPH_STAGGER = 38;
+    const morphLogo = document.getElementById("morphLogo"), prefixStage = document.getElementById("prefixStage"), logoMeasure = document.getElementById("logoMeasure");
+    let logoIndex = 0, activeLayer = null, logoLoopTimer = null;
+    const viSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("vi", { granularity: "grapheme" }) : null;
+    function splitGraphemes(t) { return viSegmenter ? Array.from(viSegmenter.segment(t), (s) => s.segment) : Array.from(t); }
+    function measurePrefixWidth(t) { if (!logoMeasure) return 140; logoMeasure.textContent = t; return logoMeasure.getBoundingClientRect().width; }
+    function buildPrefixLayer(t) { const l = document.createElement("span"); l.className = "prefix-layer"; splitGraphemes(t).forEach((ch, i) => { const s = document.createElement("span"); s.className = "char"; s.style.setProperty("--i", i); s.textContent = ch; l.appendChild(s); }); return l; }
+    function initLogo() { if (!prefixStage) return; const t = LOGO_PREFIXES[0]; prefixStage.innerHTML = ""; prefixStage.style.width = `${measurePrefixWidth(t)}px`; activeLayer = buildPrefixLayer(t); prefixStage.appendChild(activeLayer); }
+    function morphLogoTo(ni) {
+      if (!prefixStage || ni === logoIndex) return; const nt = LOGO_PREFIXES[ni]; logoIndex = ni; const ex = activeLayer;
+      if (ex) { ex.style.top = `${ex.offsetTop}px`; ex.classList.add("is-exiting"); const ec = ex.querySelectorAll(".char"); requestAnimationFrame(() => ec.forEach((c) => c.classList.add("exit-to"))); setTimeout(() => { if (ex.parentNode === prefixStage) prefixStage.removeChild(ex); }, MORPH_DURATION + ec.length * MORPH_STAGGER + 60); }
+      const en = buildPrefixLayer(nt), enc = en.querySelectorAll(".char"); enc.forEach((c) => c.classList.add("enter-from")); prefixStage.appendChild(en); activeLayer = en;
+      requestAnimationFrame(() => { void en.offsetWidth; prefixStage.style.width = `${measurePrefixWidth(nt)}px`; enc.forEach((c) => { c.classList.remove("enter-from"); c.classList.add("enter-to"); }); });
+    }
+    function toggleLogo() { morphLogoTo((logoIndex + 1) % LOGO_PREFIXES.length); }
+    function startLogoLoop() { clearInterval(logoLoopTimer); logoLoopTimer = setInterval(toggleLogo, 10000); }
+    morphLogo?.addEventListener("click", () => { toggleLogo(); startLogoLoop(); });
+    initLogo();
+    document.fonts?.ready.then(() => { if (prefixStage) prefixStage.style.width = `${measurePrefixWidth(LOGO_PREFIXES[logoIndex])}px`; startLogoLoop(); });
+
+    // Difficulty & UI Options
+    let currentDifficulty = "Easy";
+    const sidebarItems = document.querySelectorAll("#sidebarDiffList .diff-item"), centerPills = document.querySelectorAll("#centerDiffPills .diff-pill");
+    function setDifficulty(diff, triggerReload = false) {
+      currentDifficulty = diff; sidebarItems.forEach((i) => i.classList.toggle("active", i.dataset.diff === diff));
+      centerPills.forEach((p) => p.classList.toggle("active", p.dataset.diff === diff)); applyDifficultyTheme(diff); if (triggerReload) loadNextRound();
+    }
+    sidebarItems.forEach((i) => i.addEventListener("click", () => setDifficulty(i.dataset.diff, true)));
+    centerPills.forEach((p) => p.addEventListener("click", () => setDifficulty(p.dataset.diff, true)));
+
+    const uiOptionsWrap = document.getElementById("uiOptionsWrap"), uiOptionsToggle = document.getElementById("uiOptionsToggle");
+    uiOptionsToggle?.addEventListener("click", () => uiOptionsToggle.setAttribute("aria-expanded", uiOptionsWrap?.classList.toggle("open") ? "true" : "false"));
+
+    function setUiSetting(setting, value) {
+      document.body.setAttribute(`data-${setting}`, value);
+      document.querySelectorAll(`.ui-seg-row[data-setting="${setting}"] .ui-seg-btn`).forEach((b) => b.classList.toggle("active", b.dataset.value === value));
+      if (setting === "spotlight") document.querySelectorAll("#mSpotlightSeg .ui-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.value === value));
+      if (setting === "style") document.querySelectorAll("#mStyleSeg .ui-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.value === value));
+      if (setting === "layout") { wheel.pos = wheel.targetSlot * getSlotWidth(); wheel.vel = 0; renderWheelFrame(); }
+    }
+    document.querySelectorAll(".ui-seg-row[data-setting]").forEach((row) => {
+      row.querySelectorAll(".ui-seg-btn").forEach((btn) => btn.addEventListener("click", () => setUiSetting(row.dataset.setting, btn.dataset.value)));
+    });
+
+    const easySearchToggle = document.getElementById("easySearchToggle");
+    const mEasySearchToggle = document.getElementById("mEasySearchToggle");
+    const mQuickSearch = document.getElementById("mQuickSearch");
+    let isEasySearchEnabled = true;
+
+    function toggleEasySearch() {
+      isEasySearchEnabled = !isEasySearchEnabled;
+      easySearchToggle?.classList.toggle("off", !isEasySearchEnabled);
+      mEasySearchToggle?.classList.toggle("off", !isEasySearchEnabled);
+      mQuickSearch?.classList.toggle("is-on", isEasySearchEnabled);
+      if (!isEasySearchEnabled) hideAutocomplete();
+      else if (trackInput?.value.trim()) updateAutocomplete(trackInput.value);
+    }
+    easySearchToggle?.addEventListener("click", toggleEasySearch);
+    mEasySearchToggle?.addEventListener("click", toggleEasySearch);
+    mQuickSearch?.addEventListener("click", toggleEasySearch);
+
+    volumeSlider?.addEventListener("input", () => updateVolumeTrack(volumeSlider.value));
+    mVolumeSlider?.addEventListener("input", () => updateVolumeTrack(mVolumeSlider.value));
+    updateVolumeTrack(11);
+
+    // Gameplay & Smart Autocomplete
+    const timelineFill = document.getElementById("timelineFill"), timelinePlayhead = document.getElementById("timelinePlayhead");
+    const timelineMarker = document.getElementById("timelineMarker"), markerTimeText = document.getElementById("markerTimeText");
+    const playTimer = document.getElementById("playTimer"), timeChips = document.querySelectorAll(".time-chip");
+    const playArea = document.getElementById("playArea"), playBtn = document.getElementById("playBtn"), playBtnIcon = document.getElementById("playBtnIcon");
+    const inputWrap = document.getElementById("inputWrap"), trackInput = document.getElementById("trackInput");
+    const skipBtn = document.getElementById("skipBtn"), skipBtnLabel = document.getElementById("skipBtnLabel");
+    const autocompleteList = document.getElementById("autocompleteList"), gameFeedback = document.getElementById("gameFeedback");
+
+    const PLAY_SVG_PATH = '<path d="M6 4.75a1.25 1.25 0 0 1 1.9-.1l11.2 7.25a1.25 1.25 0 0 1 0 2.1L7.9 21.25A1.25 1.25 0 0 1 6 20.2V4.75z"/>';
+    const PAUSE_SVG_PATH = '<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>';
+    const stages = [
+      { time: "0.1s", sec: 0.1, pct: 0.9 },
+      { time: "0.5s", sec: 0.5, pct: 9 },
+      { time: "2s", sec: 2, pct: 24 },
+      { time: "8s", sec: 8, pct: 58 },
+      { time: "15s", sec: 15, pct: 100 }
+    ];
+    let currentStage = 0, currentSong = null, roundEnded = false, isLoadingRound = false;
+    let activeAutocompleteIndex = -1, currentAutocompleteItems = [];
+    const recentSongIds = [];
+
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function setFeedback(html, type = "") { if (!gameFeedback) return; gameFeedback.className = "game-feedback"; if (type) gameFeedback.classList.add(type); gameFeedback.innerHTML = html || ""; }
+    function triggerInputShake() { if (!inputWrap) return; inputWrap.classList.remove("is-shake"); void inputWrap.offsetWidth; inputWrap.classList.add("is-shake"); setTimeout(() => inputWrap.classList.remove("is-shake"), 420); }
+
+    function positionAutocomplete() {
+      if (!inputWrap || !autocompleteList) return;
+      const rect = inputWrap.getBoundingClientRect();
+      const vv = window.visualViewport;
+      const vh = vv ? vv.height : window.innerHeight;
+      const vTop = vv ? vv.offsetTop : 0;
+      const spaceBelow = (vTop + vh) - rect.bottom - 14;
+      const spaceAbove = rect.top - vTop - 14;
+      const openUp = spaceBelow < 235 && spaceAbove > spaceBelow;
+      autocompleteList.classList.toggle("is-up", openUp);
+      const maxH = Math.max(132, Math.min(280, (openUp ? spaceAbove : spaceBelow) - 6));
+      autocompleteList.style.maxHeight = `${maxH}px`;
+    }
+
+    function highlightMatch(text, query) {
+      const str = String(text || ""), q = String(query || "").trim();
+      if (!str || !q) return escapeHtml(str);
+      const normQ = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
+      if (!normQ) return escapeHtml(str);
+      const origChars = Array.from(str), simplified = [], origIdxStart = [], origIdxEnd = [];
+      let cursor = 0;
+      origChars.forEach((ch) => {
+        const norm = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+        for (let k = 0; k < norm.length; k++) { simplified.push(norm[k]); origIdxStart.push(cursor); origIdxEnd.push(cursor + ch.length); }
+        cursor += ch.length;
+      });
+      const idx = simplified.join("").indexOf(normQ);
+      if (idx !== -1) { const s = origIdxStart[idx], e = origIdxEnd[idx + normQ.length - 1]; return `${escapeHtml(str.slice(0, s))}<mark class="autocomplete-match">${escapeHtml(str.slice(s, e))}</mark>${escapeHtml(str.slice(e))}`; }
+      return escapeHtml(str);
+    }
+
+    function updateStage(index, stopAudio = false) {
+      currentStage = index; const stage = stages[index];
+      if (timelineFill) timelineFill.style.width = index === 0 ? "4px" : `${stage.pct}%`;
+      if (timelineMarker) timelineMarker.style.left = index === 0 ? "2px" : `${Math.min(stage.pct, 97)}%`;
+      if (markerTimeText) markerTimeText.textContent = stage.time;
+      if (playTimer) playTimer.textContent = stage.time;
+      if (timelinePlayhead) timelinePlayhead.style.width = "0%";
+      document.querySelectorAll("#mTimeChips .drawer-chip").forEach((c) => c.classList.toggle("active", Number(c.dataset.idx) === index));
+      if (musicPlayer) { if (stopAudio) musicPlayer.stop(); musicPlayer.setDuration(stage.sec); }
+    }
+
+    function renderPlayButtonState(state) {
+      const isPlaying = state === "playing";
+      playArea?.classList.toggle("is-playing", isPlaying);
+      playBtn?.classList.toggle("is-playing", isPlaying);
+      playBtn?.classList.toggle("is-loading", state === "loading");
+      if (playBtnIcon) playBtnIcon.innerHTML = isPlaying ? PAUSE_SVG_PATH : PLAY_SVG_PATH;
+    }
+
+    function hideAutocomplete() {
+      if (!autocompleteList) return;
+      autocompleteList.classList.remove("visible", "is-up");
+      autocompleteList.innerHTML = "";
+      activeAutocompleteIndex = -1; currentAutocompleteItems = [];
+      trackInput?.setAttribute("aria-expanded", "false");
+      trackInput?.removeAttribute("aria-activedescendant");
+    }
+
+    function setActiveAutocompleteItem(index) {
+      const items = autocompleteList?.querySelectorAll(".autocomplete-item") || [];
+      if (!items.length) { activeAutocompleteIndex = -1; return; }
+      activeAutocompleteIndex = (index + items.length) % items.length;
+      items.forEach((el, i) => {
+        const act = i === activeAutocompleteIndex;
+        el.classList.toggle("is-active", act); el.setAttribute("aria-selected", act ? "true" : "false");
+        if (act) { el.scrollIntoView({ block: "nearest" }); trackInput?.setAttribute("aria-activedescendant", el.id); }
+      });
+    }
+
+    function selectAutocompleteSong(song) {
+      if (!song) return;
+      if (trackInput) trackInput.value = song.title;
+      hideAutocomplete();
+      trackInput?.blur();
+      submitGuess(song.title);
+    }
+
+    function revealSongBanner(song, isWin, earnedPoints = 0) {
+      if (!song) return;
+      const cover = song.artwork ? `<img class="result-cover" src="${escapeHtml(song.artwork)}" alt="" />` : `<div class="result-cover">♪</div>`;
+      const meta = [song.artist, song.era, song.genre ? song.genre.toUpperCase() : "", song.country, DIFF_LABELS[song.difficulty] || ""].filter(Boolean).join(" • ");
+      setFeedback(`
+        <div class="result-card${isWin ? " is-win" : ""}">
+          ${cover}
+          <div class="result-info">
+            <div class="result-badge">${escapeHtml(isWin ? `Chính xác! +${earnedPoints} điểm` : "Đáp án bài hát")}</div>
+            <div class="result-title">${escapeHtml(song.title)}</div>
+            <div class="result-sub">${escapeHtml(meta)}</div>
+          </div>
+          <button type="button" class="result-next-btn" id="nextRoundCardBtn">Bài tiếp →</button>
+        </div>
+      `);
+      document.getElementById("nextRoundCardBtn")?.addEventListener("click", () => loadNextRound());
+    }
+
+    async function loadNextRound() {
+      if (!musicManager || !musicPlayer) { setFeedback("Thiếu file baihat.js / nhac.js cùng thư mục.", "is-error"); return; }
+      if (isLoadingRound) return;
+      isLoadingRound = true; roundEnded = false;
+      musicPlayer.stop(); hideAutocomplete(); if (trackInput) trackInput.value = ""; if (skipBtnLabel) skipBtnLabel.textContent = "Skip"; updateStage(0, false);
+      setFeedback("Đang tìm bài hát...");
+      try {
+        const song = await musicManager.getRandomSong({
+          genre: normalizeGenreFilter(genreDropdownCtrl.getId()),
+          country: languageDropdownCtrl.getId(),
+          era: eraDropdownCtrl.getId(),
+          difficulty: currentDifficulty,
+          excludeIds: recentSongIds
+        });
+        if (!song) {
+          currentSong = null;
+          const errDetail = musicManager.lastError ? ` (${escapeHtml(musicManager.lastError)})` : "";
+          setFeedback(`<span>Chưa có bài hát phù hợp${errDetail}.</span> <button class="feedback-retry" id="retryFetchBtn">Thử lại</button>`, "is-error");
+          document.getElementById("retryFetchBtn")?.addEventListener("click", () => loadNextRound());
+          return;
+        }
+        currentSong = song; recentSongIds.push(song.id); if (recentSongIds.length > 12) recentSongIds.shift();
+        musicPlayer.load(song, { startTime: 0, duration: stages[currentStage].sec }); setFeedback("");
+        musicManager.warmUpBackground(4);
+      } catch {
+        setFeedback(`<span>Lỗi kết nối khi lấy nhạc.</span> <button class="feedback-retry" id="retryFetchBtn">Thử lại</button>`, "is-error");
+        document.getElementById("retryFetchBtn")?.addEventListener("click", () => loadNextRound());
+      } finally { isLoadingRound = false; }
+    }
+
+    function submitGuess(guessText) {
+      if (!musicManager || !musicPlayer) return;
+      const raw = String(guessText || "").trim();
+      if (!raw || !currentSong) return;
+      if (roundEnded) { loadNextRound(); return; }
+      hideAutocomplete();
+      if (musicManager.checkAnswer(currentSong, raw)) {
+        roundEnded = true; if (skipBtnLabel) skipBtnLabel.textContent = "Bài tiếp";
+        const pts = STAGE_POINTS[currentStage] || 20;
+        stats.score += pts; stats.streak += 1; stats.wins += 1; stats.played += 1; renderStats(true);
+        updateStage(4, false); musicPlayer.setDuration(15); revealSongBanner(currentSong, true, pts);
+        if (musicPlayer.getState().state !== "playing") musicPlayer.play({ duration: 15 });
+      } else {
+        triggerInputShake();
+        setFeedback("Chưa đúng, thử lại hoặc bấm Skip để nghe thêm!", "is-error");
+      }
+    }
+
+    function updateAutocomplete(query) {
+      if (!musicManager || !autocompleteList || !isEasySearchEnabled) { hideAutocomplete(); return; }
+      const trimmed = String(query || "").trim();
+      if (!trimmed) { hideAutocomplete(); return; }
+      const matches = musicManager.searchSongs(trimmed, { genre: normalizeGenreFilter(genreDropdownCtrl.getId()), country: languageDropdownCtrl.getId(), limit: 8, includeAll: true });
+      autocompleteList.innerHTML = ""; activeAutocompleteIndex = -1; currentAutocompleteItems = matches;
+      if (matches.length === 0) {
+        autocompleteList.innerHTML = `<div class="autocomplete-empty">Không tìm thấy bài hát phù hợp</div>`;
+        positionAutocomplete(); autocompleteList.classList.add("visible"); trackInput?.setAttribute("aria-expanded", "true"); return;
+      }
+      const hint = document.createElement("div"); hint.className = "autocomplete-hint";
+      hint.innerHTML = `<span>${matches.length} gợi ý</span><span>Chạm để chọn</span>`;
+      autocompleteList.appendChild(hint);
+      matches.forEach((song, idx) => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.id = `ac-opt-${idx}`; btn.className = "autocomplete-item";
+        btn.setAttribute("role", "option"); btn.setAttribute("aria-selected", "false");
+        const coverHtml = song.artwork ? `<img src="${escapeHtml(song.artwork)}" alt="" onerror="this.outerHTML='<span class=&quot;autocomplete-cover-placeholder&quot;>♪</span>'" />` : `<span class="autocomplete-cover-placeholder">♪</span>`;
+        const subText = song.artist ? highlightMatch(song.artist, trimmed) : escapeHtml(`${String(song.genre || "pop").toUpperCase()} • ${song.country || ""} • ${song.era || ""}`);
+        const tagHtml = song.source === "local-file" ? `<span class="autocomplete-tag">Từ máy</span>` : song.source === "custom" ? `<span class="autocomplete-tag">Đã thêm</span>` : "";
+        btn.innerHTML = `${coverHtml}<span class="autocomplete-meta"><span class="autocomplete-title">${highlightMatch(song.title, trimmed)}</span><span class="autocomplete-artist"><span>${subText}</span>${tagHtml}</span></span>`;
+        btn.addEventListener("mouseenter", () => setActiveAutocompleteItem(idx));
+        btn.addEventListener("mousedown", (e) => e.preventDefault());
+        btn.addEventListener("click", (e) => { e.stopPropagation(); selectAutocompleteSong(song); });
+        autocompleteList.appendChild(btn);
+      });
+      positionAutocomplete(); autocompleteList.classList.add("visible"); trackInput?.setAttribute("aria-expanded", "true"); autocompleteList.scrollTop = 0;
+    }
+
+    // Mobile Bottom-Sheet Drawer
+    const mobileFilterBtn = document.getElementById("mobileFilterBtn");
+    const mobileDrawerOverlay = document.getElementById("mobileDrawerOverlay");
+    const mobileDrawerClose = document.getElementById("mobileDrawerClose");
+    const mLangChips = document.getElementById("mLangChips"), mGenreChips = document.getElementById("mGenreChips"), mEraChips = document.getElementById("mEraChips");
+    const mQuickLang = document.getElementById("mQuickLang");
+
+    function buildDrawerChips(container, items, getActive, onPick) {
+      if (!container) return;
+      container.innerHTML = "";
+      items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = `drawer-chip${getActive() === item.id ? " active" : ""}`;
+        btn.dataset.id = item.id; btn.innerHTML = `<span>${escapeHtml(item.label)}</span>`;
+        btn.addEventListener("click", () => { onPick(item.id); syncMobileDrawerUI(); });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncMobileDrawerUI() {
+      const curLang = languageDropdownCtrl.getId(), curGenre = genreDropdownCtrl.getId(), curEra = eraDropdownCtrl.getId();
+      mLangChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curLang));
+      mGenreChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curGenre));
+      mEraChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curEra));
+      const langObj = LANGUAGES.find((l) => l.id === curLang) || LANGUAGES[0];
+      if (mQuickLang) mQuickLang.textContent = `🌐 ${langObj.label}`;
+    }
+
+    buildDrawerChips(mLangChips, LANGUAGES, () => languageDropdownCtrl.getId(), (id) => languageDropdownCtrl.setValue(id, true));
+    buildDrawerChips(mGenreChips, GENRES, () => genreDropdownCtrl.getId(), (id) => genreDropdownCtrl.setValue(id, true));
+    buildDrawerChips(mEraChips, ERAS, () => eraDropdownCtrl.getId(), (id) => eraDropdownCtrl.setValue(id, true));
+    syncMobileDrawerUI();
+
+    document.querySelectorAll("#mTimeChips .drawer-chip").forEach((chip) => chip.addEventListener("click", () => updateStage(Number(chip.dataset.idx), true)));
+    document.querySelectorAll("#mSpotlightSeg .ui-seg-btn").forEach((btn) => btn.addEventListener("click", () => setUiSetting("spotlight", btn.dataset.value)));
+    document.querySelectorAll("#mStyleSeg .ui-seg-btn").forEach((btn) => btn.addEventListener("click", () => setUiSetting("style", btn.dataset.value)));
+
+    function openMobileDrawer() { if (!mobileDrawerOverlay) return; syncMobileDrawerUI(); mobileDrawerOverlay.classList.add("is-open"); mobileDrawerOverlay.setAttribute("aria-hidden", "false"); }
+    function closeMobileDrawer() { if (!mobileDrawerOverlay) return; mobileDrawerOverlay.classList.remove("is-open"); mobileDrawerOverlay.setAttribute("aria-hidden", "true"); }
+    mobileFilterBtn?.addEventListener("click", openMobileDrawer);
+    mobileDrawerClose?.addEventListener("click", closeMobileDrawer);
+    mobileDrawerOverlay?.addEventListener("click", (e) => { if (e.target === mobileDrawerOverlay) closeMobileDrawer(); });
+    mQuickLang?.addEventListener("click", openMobileDrawer);
+
+    if (musicPlayer) {
+      musicPlayer.on("state", ({ state }) => { renderPlayButtonState(state); if ((state === "idle" || state === "ended") && timelinePlayhead) timelinePlayhead.style.width = "0%"; });
+      musicPlayer.on("progress", ({ progress }) => { if (timelinePlayhead) timelinePlayhead.style.width = `${(progress * (currentStage === 0 ? 4 : stages[currentStage].pct)).toFixed(2)}%`; });
+      musicPlayer.on("error", async ({ message, song }) => {
+        const targetSong = song || currentSong;
+        if (targetSong && !targetSong._retriedRefresh && typeof musicManager.refreshSongLink === "function") {
+          targetSong._retriedRefresh = true;
+          setFeedback("Link nhạc cũ vừa hết hạn, đang tự động cập nhật link mới...");
+          const fresh = await musicManager.refreshSongLink(targetSong);
+          if (fresh && (fresh.previewUrl || fresh.youtubeId)) { currentSong = fresh; setFeedback(""); musicPlayer.play({ song: fresh, startTime: fresh.startTime || 0, duration: stages[currentStage].sec }); return; }
+        }
+        renderPlayButtonState("error");
+        setFeedback(`<span>${escapeHtml(message)}</span> <button class="feedback-retry" id="retryLoadBtn">Thử bài khác</button>`, "is-error");
+        document.getElementById("retryLoadBtn")?.addEventListener("click", () => loadNextRound());
+      });
+    }
+
+    trackInput?.addEventListener("input", (e) => updateAutocomplete(e.target.value));
+    trackInput?.addEventListener("focus", () => { if (isEasySearchEnabled && trackInput.value.trim()) updateAutocomplete(trackInput.value); });
+    trackInput?.addEventListener("keydown", (e) => {
+      const isOpen = autocompleteList?.classList.contains("visible") && currentAutocompleteItems.length > 0;
+      if (e.key === "ArrowDown" && isEasySearchEnabled && isOpen) { e.preventDefault(); setActiveAutocompleteItem(activeAutocompleteIndex + 1); }
+      else if (e.key === "ArrowUp" && isEasySearchEnabled && isOpen) { e.preventDefault(); setActiveAutocompleteItem(activeAutocompleteIndex - 1); }
+      else if (e.key === "Enter") { e.preventDefault(); if (isOpen && activeAutocompleteIndex >= 0 && currentAutocompleteItems[activeAutocompleteIndex]) selectAutocompleteSong(currentAutocompleteItems[activeAutocompleteIndex]); else submitGuess(trackInput.value); }
+      else if (e.key === "Escape") hideAutocomplete();
+    });
+    document.addEventListener("click", (e) => { if (inputWrap && !inputWrap.contains(e.target)) hideAutocomplete(); });
+    window.addEventListener("resize", () => { if (prefixStage) prefixStage.style.width = `${measurePrefixWidth(LOGO_PREFIXES[logoIndex])}px`; wheel.pos = wheel.targetSlot * getSlotWidth(); renderWheelFrame(); if (autocompleteList?.classList.contains("visible")) positionAutocomplete(); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { if (autocompleteList?.classList.contains("visible")) positionAutocomplete(); });
+
+    timeChips.forEach((chip, idx) => chip.addEventListener("click", () => updateStage(idx, true)));
+    skipBtn?.addEventListener("click", () => {
+      if (roundEnded || !currentSong) { loadNextRound(); return; }
+      if (currentStage < stages.length - 1) updateStage(currentStage + 1, true);
+      else { roundEnded = true; stats.streak = 0; stats.played += 1; renderStats(false); if (musicPlayer) musicPlayer.stop(); if (skipBtnLabel) skipBtnLabel.textContent = "Bài tiếp"; revealSongBanner(currentSong, false, 0); }
+    });
+    playBtn?.addEventListener("click", async () => {
+      playBtn.style.transform = "scale(0.95)"; setTimeout(() => { playBtn.style.transform = ""; }, 150);
+      if (!musicPlayer) return;
+      if (!currentSong) { await loadNextRound(); if (currentSong) musicPlayer.play({ duration: stages[currentStage].sec }); return; }
+      musicPlayer.setDuration(stages[currentStage].sec); musicPlayer.toggle();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("musicManagerModal")?.classList.contains("is-open") || mobileDrawerOverlay?.classList.contains("is-open")) return;
+      if (e.code === "Space" && document.activeElement !== trackInput) { e.preventDefault(); playBtn?.click(); }
+      else if (e.code === "ArrowRight" && document.activeElement !== trackInput) { e.preventDefault(); skipBtn?.click(); }
+    });
+
+    function doRerollAll() {
+      const randGenreIdx = Math.floor(Math.random() * GENRES.length), randEraIdx = Math.floor(Math.random() * ERAS.length);
+      const diffs = ["Easy", "Medium", "Hard", "Expert", "Impossible"];
+      selectedIndexByMode.genres = randGenreIdx; selectedIndexByMode.eras = randEraIdx;
+      genreDropdownCtrl.setValue(GENRES[randGenreIdx].id, false); eraDropdownCtrl.setValue(ERAS[randEraIdx].id, false);
+      setDifficulty(diffs[Math.floor(Math.random() * diffs.length)], false);
+      snapWheelToNearestIndex(currentMode === "genres" ? randGenreIdx : randEraIdx, false);
+      syncMobileDrawerUI(); loadNextRound();
+    }
+    document.getElementById("rerollAllBtn")?.addEventListener("click", doRerollAll);
+    document.getElementById("mQuickReroll")?.addEventListener("click", doRerollAll);
+    document.getElementById("mRerollBtn")?.addEventListener("click", () => { doRerollAll(); closeMobileDrawer(); });
+
+    document.getElementById("menuBtn")?.addEventListener("click", () => {
+      if (musicPlayer) musicPlayer.stop();
+      if (typeof window.openMusicManagerModal === "function") window.openMusicManagerModal();
+    });
+
+    if (musicManager) {
+      musicManager.onChange(() => {
+        updateMenuBadge();
+        if (currentSong && !musicManager.getAllSongs().some((s) => s.id === currentSong.id)) loadNextRound();
+        else if (!currentSong) loadNextRound();
+        if (isEasySearchEnabled && trackInput?.value.trim()) updateAutocomplete(trackInput.value);
+      });
+      musicManager.init();
+      updateMenuBadge();
+      loadNextRound();
+    } else {
+      setFeedback("Chưa tìm thấy file nhac.js / baihat.js trong cùng thư mục.", "is-error");
+    }
+  </script>
+</body>
+</html>
