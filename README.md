@@ -1,2 +1,0 @@
-# doantenbaihat
-làm cho vui
