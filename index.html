@@ -1,37 +1,54 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Đoán bài hát</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Montserrat:ital,wght@1,800;1,900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Montserrat:ital,wght@0,800;1,800;1,900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
+
 <body data-spotlight="real" data-layout="wide" data-style="simple">
 
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
   <div class="spotlight-layer" aria-hidden="true">
-    <div class="spotlight-real"><div class="spotlight-cone"></div><div class="spotlight-cone-core"></div></div>
+    <div class="spotlight-real">
+      <div class="spotlight-cone"></div>
+      <div class="spotlight-cone-core"></div>
+    </div>
     <div class="spotlight-simple"></div>
   </div>
 
   <!-- Top-Left: Music Manager -->
-  <!-- <button class="menu-btn" id="menuBtn" aria-label="Quản lý kho nhạc" title="Quản lý kho nhạc (Thêm / Sửa / Xếp độ khó)">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+  <!-- <button class="menu-btn" id="menuBtn" aria-label="Quản lý kho nhạc"
+    title="Quản lý kho nhạc (Thêm / Sửa / Xếp độ khó)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round">
+      <line x1="4" y1="7" x2="20" y2="7"></line>
+      <line x1="4" y1="12" x2="20" y2="12"></line>
+      <line x1="4" y1="17" x2="20" y2="17"></line>
+    </svg>
     <span class="menu-badge" id="menuUnassignedBadge" hidden>0</span>
   </button> -->
 
   <!-- Score / Streak HUD -->
-  <!-- <div class="stats-hud" aria-label="Thống kê điểm số">
+  <div class="stats-hud" aria-label="Thống kê điểm số">
     <span class="hud-stat is-streak" id="hudStreak" title="Chuỗi đoán đúng liên tiếp">🔥 0</span>
     <span class="hud-stat is-score" id="hudScore" title="Tổng điểm">🏆 0</span>
     <span class="hud-stat" id="hudRatio" title="Số bài đúng / tổng lượt">🎯 0/0</span>
-  </div> -->
+  </div>
 
   <!-- Top-Right (Mobile only): Settings Bottom Sheet Trigger -->
   <button class="mobile-filter-btn" id="mobileFilterBtn" aria-label="Cài đặt & Bộ lọc">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
       <line x1="4" y1="6" x2="20" y2="6"></line>
       <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
       <line x1="4" y1="12" x2="20" y2="12"></line>
@@ -48,7 +65,10 @@
         <div class="dropdown-wrap" id="genreDropdown">
           <div class="select-box" id="genreTrigger" role="button" aria-haspopup="listbox" aria-expanded="false">
             <div class="select-left" id="genreSelectedContent"></div>
-            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </div>
           <div class="dropdown-menu" id="genreMenu" role="listbox"></div>
         </div>
@@ -59,7 +79,10 @@
         <div class="dropdown-wrap" id="eraDropdown">
           <div class="select-box" id="eraTrigger" role="button" aria-haspopup="listbox" aria-expanded="false">
             <div class="select-left" id="eraSelectedContent"></div>
-            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </div>
           <div class="dropdown-menu" id="eraMenu" role="listbox"></div>
         </div>
@@ -80,9 +103,14 @@
 
       <div class="divider"></div>
 
-      <button class="reroll-btn" id="rerollAllBtn">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-        <span>Reroll all</span>
+      <button class="reroll-btn" id="rerollAllBtn" title="Đổi sang bài hát khác cùng chế độ">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>Reroll bài khác</span>
       </button>
     </aside>
 
@@ -92,16 +120,28 @@
       </h1>
       <span class="logo-measure" id="logoMeasure" aria-hidden="true"></span>
 
+      <!-- Reveal Screen (hiển thị khi đoán đúng hoặc hết lượt đoán) -->
+      <div class="reveal-stage" id="revealStage" aria-live="polite"></div>
+
+      <!-- Playing Controls -->
       <div class="center-controls">
         <div class="wheel-selector-row">
           <button class="mode-swap-btn has-tooltip" id="modeSwapBtn" aria-label="Chuyển đổi Thể loại / Thời đại">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"></polyline><path d="M3 6h18"></path><polyline points="7 22 3 18 7 14"></polyline><path d="M21 18H3"></path></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 2 21 6 17 10"></polyline>
+              <path d="M3 6h18"></path>
+              <polyline points="7 22 3 18 7 14"></polyline>
+              <path d="M21 18H3"></path>
+            </svg>
             <span class="hover-tooltip" id="modeTooltip">Hiện thời đại</span>
           </button>
 
           <div class="wheel-viewport-wrap" id="wheelViewportWrap">
             <div class="wheel-indicator" aria-hidden="true">&#9660;</div>
-            <div class="wheel-viewport" id="wheelViewport"><div class="wheel-track" id="wheelTrack"></div></div>
+            <div class="wheel-viewport" id="wheelViewport">
+              <div class="wheel-track" id="wheelTrack"></div>
+            </div>
           </div>
         </div>
 
@@ -132,36 +172,37 @@
           <div class="play-ring ring-1" aria-hidden="true"></div>
           <div class="play-ring ring-2" aria-hidden="true"></div>
           <button class="play-btn" id="playBtn" aria-label="Play snippet">
-            <svg class="play-icon" id="playBtnIcon" width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.75a1.25 1.25 0 0 1 1.9-.1l11.2 7.25a1.25 1.25 0 0 1 0 2.1L7.9 21.25A1.25 1.25 0 0 1 6 20.2V4.75z"/></svg>
+            <svg class="play-icon" id="playBtnIcon" width="44" height="44" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M6 4.75a1.25 1.25 0 0 1 1.9-.1l11.2 7.25a1.25 1.25 0 0 1 0 2.1L7.9 21.25A1.25 1.25 0 0 1 6 20.2V4.75z" />
+            </svg>
           </button>
           <span class="play-timer" id="playTimer">0.1s</span>
         </div>
 
-        <!-- Mobile Quick Action Strip -->
         <div class="mobile-quick-row">
-          <button type="button" class="m-quick-chip" id="mQuickLang">🌐 International</button>
+          <button type="button" class="m-quick-chip" id="mQuickLang">🌐 Việt Nam</button>
           <button type="button" class="m-quick-chip is-on" id="mQuickSearch">🔎 Easy search</button>
-          <button type="button" class="m-quick-chip" id="mQuickReroll">🎲 Reroll</button>
+          <button type="button" class="m-quick-chip" id="mQuickReroll">🎲 Đổi bài</button>
         </div>
 
         <div class="guess-row">
           <div class="input-wrap" id="inputWrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input
-              type="text"
-              id="trackInput"
-              placeholder="Name that track"
-              autocomplete="off"
-              spellcheck="false"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded="false"
-              aria-controls="autocompleteList"
-            />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="trackInput" placeholder="Name that track" autocomplete="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="autocompleteList" />
             <div class="autocomplete-list" id="autocompleteList" role="listbox"></div>
           </div>
           <button class="skip-btn" id="skipBtn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              </line>
+            </svg>
             <span id="skipBtnLabel">Skip</span>
           </button>
         </div>
@@ -173,11 +214,14 @@
     <aside class="sidebar-right">
       <div class="right-inner">
         <div class="section-group">
-          <div class="section-label">LANGUAGE</div>
+          <div class="section-label">QUỐC GIA</div>
           <div class="dropdown-wrap" id="languageDropdown">
             <div class="select-box" id="languageTrigger" role="button" aria-haspopup="listbox" aria-expanded="false">
               <div class="select-left" id="languageSelectedContent"></div>
-              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </div>
             <div class="dropdown-menu" id="languageMenu" role="listbox"></div>
           </div>
@@ -187,10 +231,16 @@
           <div class="section-label">SEARCH</div>
           <div class="toggle-card" id="easySearchToggle">
             <div class="toggle-left">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
               <span>Easy search</span>
             </div>
-            <div class="switch"><div class="switch-knob"></div></div>
+            <div class="switch">
+              <div class="switch-knob"></div>
+            </div>
           </div>
         </div>
 
@@ -207,22 +257,20 @@
 
         <div class="section-group">
           <div class="section-label">VOLUME</div>
-          <div class="volume-wrap">
-            <input type="range" min="0" max="100" value="11" class="volume-slider" id="volumeSlider" />
-          </div>
+          <div class="volume-wrap"><input type="range" min="0" max="100" value="11" class="volume-slider"
+              id="volumeSlider" /></div>
         </div>
 
         <div class="divider"></div>
 
         <div class="ui-options-wrap open" id="uiOptionsWrap">
           <div class="ui-options-header" id="uiOptionsToggle" role="button" aria-expanded="true">
-            <div class="ui-options-left">
-              <span>UI options</span>
-              <span class="badge-new-accent">NEW</span>
-            </div>
-            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <div class="ui-options-left"><span>UI options</span><span class="badge-new-accent">NEW</span></div>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </div>
-
           <div class="ui-options-collapse">
             <div class="ui-options-body">
               <div class="ui-sub-group">
@@ -232,15 +280,14 @@
                   <button type="button" class="ui-seg-btn" data-value="simple">Simple</button>
                 </div>
               </div>
-
               <div class="ui-sub-group">
                 <div class="section-label">LAYOUT</div>
                 <div class="ui-seg-row" data-setting="layout">
                   <button type="button" class="ui-seg-btn active" data-value="wide">Wide</button>
-                  <button type="button" class="ui-seg-btn has-tooltip" data-value="tight">Tight<span class="hover-tooltip">Great for TikTok</span></button>
+                  <button type="button" class="ui-seg-btn has-tooltip" data-value="tight">Tight<span
+                      class="hover-tooltip">Great for TikTok</span></button>
                 </div>
               </div>
-
               <div class="ui-sub-group">
                 <div class="section-label">STYLE</div>
                 <div class="ui-seg-row" data-setting="style">
@@ -255,77 +302,67 @@
     </aside>
   </main>
 
-  <!-- Mobile Bottom-Sheet Settings & Filters Drawer -->
+  <!-- Mobile Bottom-Sheet Settings Drawer -->
   <div class="mobile-drawer-overlay" id="mobileDrawerOverlay" aria-hidden="true">
     <div class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Cài đặt và bộ lọc">
       <div class="drawer-handle"></div>
       <div class="drawer-head">
-        <h3>Cài đặt &amp; Bộ lọc</h3>
-        <button type="button" class="drawer-close-btn" id="mobileDrawerClose" aria-label="Đóng">✕</button>
+        <h3>Cài đặt &amp; Bộ lọc</h3><button type="button" class="drawer-close-btn" id="mobileDrawerClose"
+          aria-label="Đóng">✕</button>
       </div>
-
       <div class="section-group">
-        <div class="section-label">NGÔN NGỮ</div>
+        <div class="section-label">QUỐC GIA</div>
         <div class="drawer-chips" id="mLangChips"></div>
       </div>
-
       <div class="section-group">
         <div class="section-label">THỂ LOẠI</div>
         <div class="drawer-chips" id="mGenreChips"></div>
       </div>
-
       <div class="section-group">
         <div class="section-label">THỜI ĐẠI</div>
         <div class="drawer-chips" id="mEraChips"></div>
       </div>
-
       <div class="section-group">
         <div class="section-label">ĐOÁN SAU</div>
         <div class="drawer-chips" id="mTimeChips">
-          <button type="button" class="drawer-chip is-time" data-idx="0">0.1s</button>
-          <button type="button" class="drawer-chip is-time" data-idx="1">0.5s</button>
-          <button type="button" class="drawer-chip is-time" data-idx="2">2s</button>
-          <button type="button" class="drawer-chip is-time" data-idx="3">8s</button>
-          <button type="button" class="drawer-chip is-time" data-idx="4">15s</button>
+          <button type="button" class="drawer-chip is-time" data-idx="0">0.1s</button><button type="button"
+            class="drawer-chip is-time" data-idx="1">0.5s</button>
+          <button type="button" class="drawer-chip is-time" data-idx="2">2s</button><button type="button"
+            class="drawer-chip is-time" data-idx="3">8s</button><button type="button" class="drawer-chip is-time"
+            data-idx="4">15s</button>
         </div>
       </div>
-
       <div class="section-group">
         <div class="section-label">TÌM KIẾM GỢI Ý</div>
         <div class="toggle-card" id="mEasySearchToggle">
-          <div class="toggle-left">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <span>Easy search</span>
+          <div class="toggle-left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg><span>Easy search</span></div>
+          <div class="switch">
+            <div class="switch-knob"></div>
           </div>
-          <div class="switch"><div class="switch-knob"></div></div>
         </div>
       </div>
-
       <div class="section-group">
         <div class="section-label">ÂM LƯỢNG</div>
-        <div class="volume-wrap">
-          <input type="range" min="0" max="100" value="11" class="volume-slider" id="mVolumeSlider" />
-          <span class="drawer-vol-val" id="mVolumeVal">11%</span>
-        </div>
+        <div class="volume-wrap"><input type="range" min="0" max="100" value="11" class="volume-slider"
+            id="mVolumeSlider" /><span class="drawer-vol-val" id="mVolumeVal">11%</span></div>
       </div>
-
       <div class="section-group">
         <div class="section-label">SPOTLIGHT</div>
-        <div class="ui-seg-row" id="mSpotlightSeg">
-          <button type="button" class="ui-seg-btn active" data-value="real">Real</button>
-          <button type="button" class="ui-seg-btn" data-value="simple">Simple</button>
+        <div class="ui-seg-row" id="mSpotlightSeg"><button type="button" class="ui-seg-btn active"
+            data-value="real">Real</button><button type="button" class="ui-seg-btn" data-value="simple">Simple</button>
         </div>
       </div>
-
       <div class="section-group">
         <div class="section-label">STYLE</div>
-        <div class="ui-seg-row" id="mStyleSeg">
-          <button type="button" class="ui-seg-btn active" data-value="simple">Simple</button>
-          <button type="button" class="ui-seg-btn" data-value="arcade">Arcade</button>
-        </div>
+        <div class="ui-seg-row" id="mStyleSeg"><button type="button" class="ui-seg-btn active"
+            data-value="simple">Simple</button><button type="button" class="ui-seg-btn"
+            data-value="arcade">Arcade</button></div>
       </div>
-
-      <button type="button" class="drawer-reroll-btn" id="mRerollBtn">🎲 Reroll tất cả</button>
+      <button type="button" class="drawer-reroll-btn" id="mRerollBtn">🎲 Đổi bài hát khác</button>
     </div>
   </div>
 
@@ -342,6 +379,9 @@
     const musicManager = window.musicManager;
     const musicPlayer = window.musicPlayer;
 
+    const DIFF_ORDER = ["Easy", "Medium", "Hard", "Expert", "Impossible"];
+    const ERA_ORDER = ["classic", "2000s", "2010s", "2020s"];
+    const DIFF_LABELS = { Easy: "Newbie", Medium: "Bình Thường", Hard: "Oldbie", Expert: "Khá Niche", Impossible: "E Là Không thể", Unassigned: "Chưa xếp" };
     const DIFF_THEMES = {
       Easy: { accent: "#1fe86d", rgb: "31, 232, 109", darkBg: "#082714", darkBorder: "#124526", contrast: "#05160b" },
       Medium: { accent: "#eab308", rgb: "234, 179, 8", darkBg: "#261e06", darkBorder: "#4a3a0c", contrast: "#171203" },
@@ -350,20 +390,102 @@
       Impossible: { accent: "#a855f7", rgb: "168, 85, 247", darkBg: "#1c0e2b", darkBorder: "#3c1c5c", contrast: "#11051d" }
     };
 
+    // Confetti Burst Engine (HTML5 Canvas thuần, không cần thư viện ngoài)
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas ? confettiCanvas.getContext("2d") : null;
+    let confettiParticles = [], confettiRafId = null;
+
+    function resizeConfetti() {
+      if (!confettiCanvas) return;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      if (!confettiCanvas || !confettiCtx) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      resizeConfetti();
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#1fe86d";
+      const colors = [accent, "#ffffff", "#fde047", "#38bdf8", "#a855f7", "#fb923c", "#4ade80"];
+      const cx = confettiCanvas.width * 0.5;
+      const cy = confettiCanvas.height * 0.36;
+
+      for (let i = 0; i < 120; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 7 + Math.random() * 11;
+        confettiParticles.push({
+          x: cx + (Math.random() - 0.5) * 80,
+          y: cy + (Math.random() - 0.5) * 40,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - Math.random() * 3,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.28,
+          tilt: Math.random() * Math.PI,
+          vtilt: 0.08 + Math.random() * 0.12,
+          alpha: 1,
+          shape: Math.random() < 0.25 ? "circle" : "rect"
+        });
+      }
+      if (confettiRafId === null) runConfettiLoop();
+    }
+
+    function runConfettiLoop() {
+      if (!confettiCtx || !confettiCanvas) { confettiRafId = null; return; }
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      const next = [];
+      for (const p of confettiParticles) {
+        p.vy += 0.28;
+        p.vx *= 0.99;
+        p.vy *= 0.99;
+        p.x += p.vx + Math.sin(p.tilt) * 0.8;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.tilt += p.vtilt;
+        if (p.y > confettiCanvas.height * 0.72) p.alpha -= 0.02;
+        if (p.alpha <= 0 || p.y > confettiCanvas.height + 40) continue;
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.fillStyle = p.color;
+        if (p.shape === "circle") {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.h * 0.65, 0, Math.PI * 2);
+          confettiCtx.fill();
+        } else {
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.tilt)));
+        }
+        confettiCtx.restore();
+        next.push(p);
+      }
+      confettiParticles = next;
+      if (confettiParticles.length > 0) confettiRafId = requestAnimationFrame(runConfettiLoop);
+      else { confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); confettiRafId = null; }
+    }
+
+    function clearConfetti() {
+      confettiParticles = [];
+      if (confettiRafId !== null) { cancelAnimationFrame(confettiRafId); confettiRafId = null; }
+      if (confettiCtx && confettiCanvas) confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    // Stats HUD
     const STATS_KEY = "doannhac_stats_v1";
     const STAGE_POINTS = [100, 80, 60, 40, 20];
-    const DIFF_LABELS = { Easy: "Newbie", Medium: "Bình Thường", Hard: "Oldbie", Expert: "Khá Niche", Impossible: "E Là Không thể", Unassigned: "Chưa xếp" };
-
     function loadStats() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
-        return { score: Number(parsed.score) || 0, streak: Number(parsed.streak) || 0, wins: Number(parsed.wins) || 0, played: Number(parsed.played) || 0 };
-      } catch { return { score: 0, streak: 0, wins: 0, played: 0 }; }
+      try { const p = JSON.parse(localStorage.getItem(STATS_KEY) || "{}"); return { score: Number(p.score) || 0, streak: Number(p.streak) || 0, wins: Number(p.wins) || 0, played: Number(p.played) || 0 }; }
+      catch { return { score: 0, streak: 0, wins: 0, played: 0 }; }
     }
     const stats = loadStats();
     const hudStreak = document.getElementById("hudStreak"), hudScore = document.getElementById("hudScore"), hudRatio = document.getElementById("hudRatio");
     function renderStats(bump = false) {
-      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch { }
       if (hudStreak) hudStreak.textContent = `🔥 ${stats.streak}`;
       if (hudScore) hudScore.textContent = `🏆 ${stats.score}`;
       if (hudRatio) hudRatio.textContent = `🎯 ${stats.wins}/${stats.played}`;
@@ -372,9 +494,7 @@
     renderStats(false);
 
     const rootEl = document.documentElement;
-    const volumeSlider = document.getElementById("volumeSlider");
-    const mVolumeSlider = document.getElementById("mVolumeSlider");
-    const mVolumeVal = document.getElementById("mVolumeVal");
+    const volumeSlider = document.getElementById("volumeSlider"), mVolumeSlider = document.getElementById("mVolumeSlider"), mVolumeVal = document.getElementById("mVolumeVal");
     const menuUnassignedBadge = document.getElementById("menuUnassignedBadge");
 
     function updateMenuBadge() {
@@ -399,8 +519,7 @@
       const theme = DIFF_THEMES[diff] || DIFF_THEMES.Easy;
       rootEl.style.setProperty("--accent", theme.accent); rootEl.style.setProperty("--accent-rgb", theme.rgb);
       rootEl.style.setProperty("--accent-dark-bg", theme.darkBg); rootEl.style.setProperty("--accent-dark-border", theme.darkBorder);
-      rootEl.style.setProperty("--accent-contrast", theme.contrast);
-      updateVolumeTrack();
+      rootEl.style.setProperty("--accent-contrast", theme.contrast); updateVolumeTrack();
     }
 
     const GRID_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8c948e" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>`;
@@ -421,11 +540,11 @@
       { id: "2010s", label: "2010s", centerLabel: "2010s", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h2l2-5 3 10 3-14 3 12 2-3h3"/></svg>` },
       { id: "2020s", label: "2020s", centerLabel: "2020s", icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1fe86d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>` }
     ];
-    const LANGUAGES = [
-      { id: "international", label: "International", icon: GLOBE_ICON },
+    const COUNTRIES = [
       { id: "VN", label: "Việt Nam", icon: GLOBE_ICON },
+      { id: "US", label: "Mỹ (US)", icon: GLOBE_ICON },
       { id: "KR", label: "Hàn Quốc", icon: GLOBE_ICON },
-      { id: "all", label: "Tất cả quốc gia", icon: GRID_ICON }
+      { id: "international", label: "International (Tất cả)", icon: GRID_ICON }
     ];
 
     function normalizeGenreFilter(id) { return !id || id === "all" || id === "mọi thể loại" ? "all" : id; }
@@ -437,11 +556,9 @@
       function render() {
         if (!content || !menu) return;
         const current = items.find((it) => it.id === currentId) || items[0];
-        content.innerHTML = `${current.icon}<span>${current.label}</span>`;
-        menu.innerHTML = "";
+        content.innerHTML = `${current.icon}<span>${current.label}</span>`; menu.innerHTML = "";
         items.forEach((item) => {
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.className = `dropdown-option ${item.id === currentId ? "active" : ""}`;
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = `dropdown-option ${item.id === currentId ? "active" : ""}`;
           btn.setAttribute("role", "option"); btn.setAttribute("aria-selected", item.id === currentId ? "true" : "false");
           btn.innerHTML = `${item.icon}<span>${item.label}</span>`;
           btn.addEventListener("click", (e) => { e.stopPropagation(); setValue(item.id, true); close(); });
@@ -457,7 +574,7 @@
     }
 
     const dropdownControllers = [];
-    function closeAllDropdowns(exceptWrap = null) { dropdownControllers.forEach((ctrl) => { if (ctrl.wrap && ctrl.wrap !== exceptWrap) ctrl.close(); }); }
+    function closeAllDropdowns(exceptWrap = null) { dropdownControllers.forEach((c) => { if (c.wrap && c.wrap !== exceptWrap) c.close(); }); }
     const genreDropdownCtrl = createDropdown({
       wrapId: "genreDropdown", triggerId: "genreTrigger", contentId: "genreSelectedContent", menuId: "genreMenu", items: GENRES, initialId: "mọi thể loại",
       onSelect: (id) => { const idx = GENRES.findIndex((g) => g.id === id); if (idx === -1) return; selectedIndexByMode.genres = idx; if (currentMode !== "genres") switchMode("genres", idx); else snapWheelToNearestIndex(idx, false); loadNextRound(); }
@@ -466,11 +583,11 @@
       wrapId: "eraDropdown", triggerId: "eraTrigger", contentId: "eraSelectedContent", menuId: "eraMenu", items: ERAS, initialId: "any",
       onSelect: (id) => { const idx = ERAS.findIndex((e) => e.id === id); if (idx === -1) return; selectedIndexByMode.eras = idx; if (currentMode !== "eras") switchMode("eras", idx); else snapWheelToNearestIndex(idx, false); loadNextRound(); }
     });
-    const languageDropdownCtrl = createDropdown({
-      wrapId: "languageDropdown", triggerId: "languageTrigger", contentId: "languageSelectedContent", menuId: "languageMenu", items: LANGUAGES, initialId: "international",
-      onSelect: () => loadNextRound()
+    const countryDropdownCtrl = createDropdown({
+      wrapId: "languageDropdown", triggerId: "languageTrigger", contentId: "languageSelectedContent", menuId: "languageMenu", items: COUNTRIES, initialId: "VN",
+      onSelect: () => { if (isEasySearchEnabled && trackInput?.value.trim()) updateAutocomplete(trackInput.value); loadNextRound(); }
     });
-    dropdownControllers.push(genreDropdownCtrl, eraDropdownCtrl, languageDropdownCtrl);
+    dropdownControllers.push(genreDropdownCtrl, eraDropdownCtrl, countryDropdownCtrl);
     document.addEventListener("click", (e) => { if (!dropdownControllers.some((c) => c.wrap && c.wrap.contains(e.target))) closeAllDropdowns(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeAllDropdowns(); closeMobileDrawer(); } });
 
@@ -581,8 +698,11 @@
     let currentDifficulty = "Easy";
     const sidebarItems = document.querySelectorAll("#sidebarDiffList .diff-item"), centerPills = document.querySelectorAll("#centerDiffPills .diff-pill");
     function setDifficulty(diff, triggerReload = false) {
-      currentDifficulty = diff; sidebarItems.forEach((i) => i.classList.toggle("active", i.dataset.diff === diff));
-      centerPills.forEach((p) => p.classList.toggle("active", p.dataset.diff === diff)); applyDifficultyTheme(diff); if (triggerReload) loadNextRound();
+      currentDifficulty = diff;
+      sidebarItems.forEach((i) => i.classList.toggle("active", i.dataset.diff === diff));
+      centerPills.forEach((p) => p.classList.toggle("active", p.dataset.diff === diff));
+      applyDifficultyTheme(diff);
+      if (triggerReload) loadNextRound();
     }
     sidebarItems.forEach((i) => i.addEventListener("click", () => setDifficulty(i.dataset.diff, true)));
     centerPills.forEach((p) => p.addEventListener("click", () => setDifficulty(p.dataset.diff, true)));
@@ -601,28 +721,23 @@
       row.querySelectorAll(".ui-seg-btn").forEach((btn) => btn.addEventListener("click", () => setUiSetting(row.dataset.setting, btn.dataset.value)));
     });
 
-    const easySearchToggle = document.getElementById("easySearchToggle");
-    const mEasySearchToggle = document.getElementById("mEasySearchToggle");
-    const mQuickSearch = document.getElementById("mQuickSearch");
+    const easySearchToggle = document.getElementById("easySearchToggle"), mEasySearchToggle = document.getElementById("mEasySearchToggle"), mQuickSearch = document.getElementById("mQuickSearch");
     let isEasySearchEnabled = true;
-
     function toggleEasySearch() {
       isEasySearchEnabled = !isEasySearchEnabled;
       easySearchToggle?.classList.toggle("off", !isEasySearchEnabled);
       mEasySearchToggle?.classList.toggle("off", !isEasySearchEnabled);
       mQuickSearch?.classList.toggle("is-on", isEasySearchEnabled);
-      if (!isEasySearchEnabled) hideAutocomplete();
-      else if (trackInput?.value.trim()) updateAutocomplete(trackInput.value);
+      if (!isEasySearchEnabled) hideAutocomplete(); else if (trackInput?.value.trim()) updateAutocomplete(trackInput.value);
     }
     easySearchToggle?.addEventListener("click", toggleEasySearch);
     mEasySearchToggle?.addEventListener("click", toggleEasySearch);
     mQuickSearch?.addEventListener("click", toggleEasySearch);
-
     volumeSlider?.addEventListener("input", () => updateVolumeTrack(volumeSlider.value));
     mVolumeSlider?.addEventListener("input", () => updateVolumeTrack(mVolumeSlider.value));
     updateVolumeTrack(11);
 
-    // Gameplay & Smart Autocomplete
+    // Gameplay, Reveal Stage & Strict Filtering
     const timelineFill = document.getElementById("timelineFill"), timelinePlayhead = document.getElementById("timelinePlayhead");
     const timelineMarker = document.getElementById("timelineMarker"), markerTimeText = document.getElementById("markerTimeText");
     const playTimer = document.getElementById("playTimer"), timeChips = document.querySelectorAll(".time-chip");
@@ -630,6 +745,7 @@
     const inputWrap = document.getElementById("inputWrap"), trackInput = document.getElementById("trackInput");
     const skipBtn = document.getElementById("skipBtn"), skipBtnLabel = document.getElementById("skipBtnLabel");
     const autocompleteList = document.getElementById("autocompleteList"), gameFeedback = document.getElementById("gameFeedback");
+    const revealStage = document.getElementById("revealStage");
 
     const PLAY_SVG_PATH = '<path d="M6 4.75a1.25 1.25 0 0 1 1.9-.1l11.2 7.25a1.25 1.25 0 0 1 0 2.1L7.9 21.25A1.25 1.25 0 0 1 6 20.2V4.75z"/>';
     const PAUSE_SVG_PATH = '<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>';
@@ -640,26 +756,144 @@
       { time: "8s", sec: 8, pct: 58 },
       { time: "15s", sec: 15, pct: 100 }
     ];
-    let currentStage = 0, currentSong = null, roundEnded = false, isLoadingRound = false;
-    let activeAutocompleteIndex = -1, currentAutocompleteItems = [];
+    let currentStage = 0, currentSong = null, roundEnded = false, roundWon = false, isLoadingRound = false;
+    let pendingProgression = null, activeAutocompleteIndex = -1, currentAutocompleteItems = [];
     const recentSongIds = [];
 
     function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function upgradeCoverHiRes(url) { return url ? String(url).replace(/\/\d+x\d+bb\./, "/600x600bb.") : ""; }
     function setFeedback(html, type = "") { if (!gameFeedback) return; gameFeedback.className = "game-feedback"; if (type) gameFeedback.classList.add(type); gameFeedback.innerHTML = html || ""; }
     function triggerInputShake() { if (!inputWrap) return; inputWrap.classList.remove("is-shake"); void inputWrap.offsetWidth; inputWrap.classList.add("is-shake"); setTimeout(() => inputWrap.classList.remove("is-shake"), 420); }
+
+    function hideRevealStage() {
+      document.body.classList.remove("is-revealed", "is-lost-reveal");
+      clearConfetti();
+      if (revealStage) revealStage.innerHTML = "";
+    }
+
+    function showRevealStage(song, isWin, guessedStageLabel, btnLabel) {
+      if (!song || !revealStage) return;
+      document.body.classList.add("is-revealed");
+      document.body.classList.toggle("is-lost-reveal", !isWin);
+
+      const hiCover = upgradeCoverHiRes(song.artwork);
+      const coverHtml = hiCover
+        ? `<img class="reveal-cover" src="${escapeHtml(hiCover)}" alt="${escapeHtml(song.title)}" onerror="this.outerHTML='<div class=&quot;reveal-cover&quot;>♪</div>'" />`
+        : `<div class="reveal-cover">♪</div>`;
+
+      const metaParts = [song.artist, song.releaseYear || song.era, song.genre ? song.genre.toUpperCase() : "", song.country].filter(Boolean);
+      const stampText = isWin ? `Đoán đúng ở ${guessedStageLabel.toUpperCase()}!` : "Hết lượt đoán!";
+      const streakText = isWin ? `🔥 ${stats.streak} liên tiếp` : `0 liên tiếp`;
+
+      let listenBtnHtml = "";
+      if (song.storeUrl) {
+        listenBtnHtml = `<a class="reveal-listen-btn" href="${escapeHtml(song.storeUrl)}" target="_blank" rel="noopener noreferrer">Nghe đầy đủ ↗</a>`;
+      } else if (song.youtubeId) {
+        listenBtnHtml = `<a class="reveal-listen-btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(song.youtubeId)}" target="_blank" rel="noopener noreferrer">Xem trên YouTube ↗</a>`;
+      } else {
+        listenBtnHtml = `<button type="button" class="reveal-listen-btn" id="revealReplaySnippetBtn">↻ Nghe lại đoạn nhạc</button>`;
+      }
+
+      const shareIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+
+      revealStage.innerHTML = `
+        <div class="reveal-cover-wrap">
+          <div class="reveal-cover-glow" aria-hidden="true"></div>
+          ${coverHtml}
+        </div>
+        <h2 class="reveal-title">${escapeHtml(song.title)}</h2>
+        <div class="reveal-meta">${escapeHtml(metaParts.join(" · "))}</div>
+        ${listenBtnHtml}
+        <div class="reveal-badges">
+          <span class="reveal-stamp">${escapeHtml(stampText)}</span>
+          <span class="reveal-streak-pill">${escapeHtml(streakText)}</span>
+        </div>
+        <div class="reveal-actions">
+          <button type="button" class="reveal-action-btn" id="revealShareBtn">${shareIcon}<span>Rủ bạn bè</span></button>
+          <button type="button" class="reveal-action-btn is-primary" id="revealNextBtn">${escapeHtml(btnLabel)}</button>
+        </div>
+      `;
+
+      document.getElementById("revealReplaySnippetBtn")?.addEventListener("click", () => {
+        if (!musicPlayer) return;
+        musicPlayer.setDuration(15);
+        musicPlayer.toggle();
+      });
+
+      document.getElementById("revealShareBtn")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const shareText = isWin
+          ? `🎵 Mình vừa đoán đúng bài "${song.title}" (${song.artist}) ở mức ${guessedStageLabel} (🔥 ${stats.streak} liên tiếp)! Thử sức nhé: ${location.href}`
+          : `🎵 Đố bạn đoán được bài hát này! Chơi thử nhé: ${location.href}`;
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: "Đoán bài hát", text: shareText, url: location.href });
+            return;
+          }
+        } catch { }
+        try {
+          await navigator.clipboard.writeText(shareText);
+          btn.querySelector("span").textContent = "✓ Đã sao chép!";
+          setTimeout(() => { if (btn.querySelector("span")) btn.querySelector("span").textContent = "Rủ bạn bè"; }, 1800);
+        } catch {
+          btn.querySelector("span").textContent = "Đã tạo lời mời!";
+          setTimeout(() => { if (btn.querySelector("span")) btn.querySelector("span").textContent = "Rủ bạn bè"; }, 1800);
+        }
+      });
+
+      document.getElementById("revealNextBtn")?.addEventListener("click", () => applyNextRoundAction());
+
+      if (isWin) launchConfetti();
+    }
+
+    function findNextProgression() {
+      if (!musicManager || typeof musicManager.countMatchingSongs !== "function") {
+        return { type: "same", difficulty: currentDifficulty, era: eraDropdownCtrl.getId(), label: "Tiếp theo", shortLabel: "Bài tiếp" };
+      }
+      const genre = normalizeGenreFilter(genreDropdownCtrl.getId());
+      const country = countryDropdownCtrl.getId();
+      const era = eraDropdownCtrl.getId();
+      const curDiffIdx = DIFF_ORDER.indexOf(currentDifficulty);
+
+      for (let i = curDiffIdx + 1; i < DIFF_ORDER.length; i++) {
+        const nextDiff = DIFF_ORDER[i];
+        if (musicManager.countMatchingSongs({ genre, country, era, difficulty: nextDiff }) > 0) {
+          return { type: "diff", difficulty: nextDiff, era, label: `Lên ${DIFF_LABELS[nextDiff]} →`, shortLabel: `Lên ${DIFF_LABELS[nextDiff]}` };
+        }
+      }
+      if (era !== "any") {
+        const curEraIdx = ERA_ORDER.indexOf(era);
+        for (let e = curEraIdx + 1; e < ERA_ORDER.length; e++) {
+          const nextEra = ERA_ORDER[e];
+          const availDiff = DIFF_ORDER.find((d) => musicManager.countMatchingSongs({ genre, country, era: nextEra, difficulty: d }) > 0);
+          if (availDiff) return { type: "era", difficulty: availDiff, era: nextEra, label: `Qua ${nextEra} →`, shortLabel: `Qua ${nextEra}` };
+        }
+      }
+      return { type: "same", difficulty: currentDifficulty, era, label: "Tiếp theo", shortLabel: "Bài tiếp" };
+    }
+
+    function applyNextRoundAction() {
+      if (roundWon && pendingProgression) {
+        const prog = pendingProgression; pendingProgression = null;
+        if (prog.type === "era") {
+          const eraIdx = ERAS.findIndex((e) => e.id === prog.era);
+          if (eraIdx !== -1) { selectedIndexByMode.eras = eraIdx; eraDropdownCtrl.setValue(prog.era, false); if (currentMode === "eras") snapWheelToNearestIndex(eraIdx, false); }
+          setDifficulty(prog.difficulty, false);
+        } else if (prog.type === "diff") {
+          setDifficulty(prog.difficulty, false);
+        }
+      }
+      loadNextRound();
+    }
 
     function positionAutocomplete() {
       if (!inputWrap || !autocompleteList) return;
       const rect = inputWrap.getBoundingClientRect();
-      const vv = window.visualViewport;
-      const vh = vv ? vv.height : window.innerHeight;
-      const vTop = vv ? vv.offsetTop : 0;
-      const spaceBelow = (vTop + vh) - rect.bottom - 14;
-      const spaceAbove = rect.top - vTop - 14;
+      const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, vTop = vv ? vv.offsetTop : 0;
+      const spaceBelow = (vTop + vh) - rect.bottom - 14, spaceAbove = rect.top - vTop - 14;
       const openUp = spaceBelow < 235 && spaceAbove > spaceBelow;
       autocompleteList.classList.toggle("is-up", openUp);
-      const maxH = Math.max(132, Math.min(280, (openUp ? spaceAbove : spaceBelow) - 6));
-      autocompleteList.style.maxHeight = `${maxH}px`;
+      autocompleteList.style.maxHeight = `${Math.max(132, Math.min(280, (openUp ? spaceAbove : spaceBelow) - 6))}px`;
     }
 
     function highlightMatch(text, query) {
@@ -700,11 +934,9 @@
 
     function hideAutocomplete() {
       if (!autocompleteList) return;
-      autocompleteList.classList.remove("visible", "is-up");
-      autocompleteList.innerHTML = "";
+      autocompleteList.classList.remove("visible", "is-up"); autocompleteList.innerHTML = "";
       activeAutocompleteIndex = -1; currentAutocompleteItems = [];
-      trackInput?.setAttribute("aria-expanded", "false");
-      trackInput?.removeAttribute("aria-activedescendant");
+      trackInput?.setAttribute("aria-expanded", "false"); trackInput?.removeAttribute("aria-activedescendant");
     }
 
     function setActiveAutocompleteItem(index) {
@@ -721,51 +953,42 @@
     function selectAutocompleteSong(song) {
       if (!song) return;
       if (trackInput) trackInput.value = song.title;
-      hideAutocomplete();
-      trackInput?.blur();
-      submitGuess(song.title);
+      hideAutocomplete(); trackInput?.blur(); submitGuess(song.title);
     }
 
-    function revealSongBanner(song, isWin, earnedPoints = 0) {
-      if (!song) return;
-      const cover = song.artwork ? `<img class="result-cover" src="${escapeHtml(song.artwork)}" alt="" />` : `<div class="result-cover">♪</div>`;
-      const meta = [song.artist, song.era, song.genre ? song.genre.toUpperCase() : "", song.country, DIFF_LABELS[song.difficulty] || ""].filter(Boolean).join(" • ");
-      setFeedback(`
-        <div class="result-card${isWin ? " is-win" : ""}">
-          ${cover}
-          <div class="result-info">
-            <div class="result-badge">${escapeHtml(isWin ? `Chính xác! +${earnedPoints} điểm` : "Đáp án bài hát")}</div>
-            <div class="result-title">${escapeHtml(song.title)}</div>
-            <div class="result-sub">${escapeHtml(meta)}</div>
-          </div>
-          <button type="button" class="result-next-btn" id="nextRoundCardBtn">Bài tiếp →</button>
-        </div>
-      `);
-      document.getElementById("nextRoundCardBtn")?.addEventListener("click", () => loadNextRound());
-    }
-
-    async function loadNextRound() {
+    async function loadNextRound(extraExcludeId = null) {
       if (!musicManager || !musicPlayer) { setFeedback("Thiếu file baihat.js / nhac.js cùng thư mục.", "is-error"); return; }
       if (isLoadingRound) return;
-      isLoadingRound = true; roundEnded = false;
-      musicPlayer.stop(); hideAutocomplete(); if (trackInput) trackInput.value = ""; if (skipBtnLabel) skipBtnLabel.textContent = "Skip"; updateStage(0, false);
-      setFeedback("Đang tìm bài hát...");
+      isLoadingRound = true; roundEnded = false; roundWon = false; pendingProgression = null;
+      hideRevealStage();
+      musicPlayer.stop(); hideAutocomplete(); if (trackInput) trackInput.value = "";
+      if (skipBtnLabel) skipBtnLabel.textContent = "Skip"; updateStage(0, false);
+      setFeedback("Đang tìm bài hát đúng chế độ...");
+
+      const excludeList = extraExcludeId ? [...recentSongIds, extraExcludeId] : recentSongIds;
+      const curCountry = countryDropdownCtrl.getId();
+      const curGenre = normalizeGenreFilter(genreDropdownCtrl.getId());
+      const curEra = eraDropdownCtrl.getId();
+
       try {
-        const song = await musicManager.getRandomSong({
-          genre: normalizeGenreFilter(genreDropdownCtrl.getId()),
-          country: languageDropdownCtrl.getId(),
-          era: eraDropdownCtrl.getId(),
-          difficulty: currentDifficulty,
-          excludeIds: recentSongIds
-        });
+        const song = await musicManager.getRandomSong({ genre: curGenre, country: curCountry, era: curEra, difficulty: currentDifficulty, excludeIds: excludeList });
         if (!song) {
           currentSong = null;
+          const countryObj = COUNTRIES.find((c) => c.id === curCountry) || COUNTRIES[0];
+          const eraObj = ERAS.find((e) => e.id === curEra) || ERAS[0];
+          const hasUnassigned = typeof musicManager.getUnassignedCount === "function" && musicManager.getUnassignedCount() > 0;
           const errDetail = musicManager.lastError ? ` (${escapeHtml(musicManager.lastError)})` : "";
-          setFeedback(`<span>Chưa có bài hát phù hợp${errDetail}.</span> <button class="feedback-retry" id="retryFetchBtn">Thử lại</button>`, "is-error");
+          setFeedback(
+            `<span>Chưa có bài <b>${escapeHtml(DIFF_LABELS[currentDifficulty])}</b> • ${escapeHtml(countryObj.label)} • ${escapeHtml(eraObj.label)}${errDetail}.</span> ` +
+            (hasUnassigned ? `<button class="feedback-retry" id="openAssignQuickBtn">Xếp độ khó ngay</button>` : `<button class="feedback-retry" id="retryFetchBtn">Thử lại</button>`),
+            "is-error"
+          );
           document.getElementById("retryFetchBtn")?.addEventListener("click", () => loadNextRound());
+          document.getElementById("openAssignQuickBtn")?.addEventListener("click", () => { if (typeof window.openMusicManagerModal === "function") window.openMusicManagerModal("assign"); });
           return;
         }
-        currentSong = song; recentSongIds.push(song.id); if (recentSongIds.length > 12) recentSongIds.shift();
+        currentSong = song;
+        recentSongIds.push(song.id); if (recentSongIds.length > 12) recentSongIds.shift();
         musicPlayer.load(song, { startTime: 0, duration: stages[currentStage].sec }); setFeedback("");
         musicManager.warmUpBackground(4);
       } catch {
@@ -778,13 +1001,17 @@
       if (!musicManager || !musicPlayer) return;
       const raw = String(guessText || "").trim();
       if (!raw || !currentSong) return;
-      if (roundEnded) { loadNextRound(); return; }
+      if (roundEnded) { applyNextRoundAction(); return; }
       hideAutocomplete();
       if (musicManager.checkAnswer(currentSong, raw)) {
-        roundEnded = true; if (skipBtnLabel) skipBtnLabel.textContent = "Bài tiếp";
+        const guessedLabel = stages[currentStage].time;
+        roundEnded = true; roundWon = true;
+        pendingProgression = findNextProgression();
+        if (skipBtnLabel) skipBtnLabel.textContent = pendingProgression.shortLabel;
         const pts = STAGE_POINTS[currentStage] || 20;
         stats.score += pts; stats.streak += 1; stats.wins += 1; stats.played += 1; renderStats(true);
-        updateStage(4, false); musicPlayer.setDuration(15); revealSongBanner(currentSong, true, pts);
+        updateStage(4, false); musicPlayer.setDuration(15);
+        showRevealStage(currentSong, true, guessedLabel, pendingProgression.label);
         if (musicPlayer.getState().state !== "playing") musicPlayer.play({ duration: 15 });
       } else {
         triggerInputShake();
@@ -796,10 +1023,17 @@
       if (!musicManager || !autocompleteList || !isEasySearchEnabled) { hideAutocomplete(); return; }
       const trimmed = String(query || "").trim();
       if (!trimmed) { hideAutocomplete(); return; }
-      const matches = musicManager.searchSongs(trimmed, { genre: normalizeGenreFilter(genreDropdownCtrl.getId()), country: languageDropdownCtrl.getId(), limit: 8, includeAll: true });
+      const matches = musicManager.searchSongs(trimmed, {
+        genre: normalizeGenreFilter(genreDropdownCtrl.getId()),
+        country: countryDropdownCtrl.getId(),
+        strictCountry: true,
+        limit: 0,
+        includeAll: true
+      });
       autocompleteList.innerHTML = ""; activeAutocompleteIndex = -1; currentAutocompleteItems = matches;
       if (matches.length === 0) {
-        autocompleteList.innerHTML = `<div class="autocomplete-empty">Không tìm thấy bài hát phù hợp</div>`;
+        const cLabel = (COUNTRIES.find((c) => c.id === countryDropdownCtrl.getId()) || {}).label || "";
+        autocompleteList.innerHTML = `<div class="autocomplete-empty">Không tìm thấy bài hát phù hợp (${escapeHtml(cLabel)})</div>`;
         positionAutocomplete(); autocompleteList.classList.add("visible"); trackInput?.setAttribute("aria-expanded", "true"); return;
       }
       const hint = document.createElement("div"); hint.className = "autocomplete-hint";
@@ -821,42 +1055,31 @@
     }
 
     // Mobile Bottom-Sheet Drawer
-    const mobileFilterBtn = document.getElementById("mobileFilterBtn");
-    const mobileDrawerOverlay = document.getElementById("mobileDrawerOverlay");
-    const mobileDrawerClose = document.getElementById("mobileDrawerClose");
-    const mLangChips = document.getElementById("mLangChips"), mGenreChips = document.getElementById("mGenreChips"), mEraChips = document.getElementById("mEraChips");
-    const mQuickLang = document.getElementById("mQuickLang");
-
+    const mobileFilterBtn = document.getElementById("mobileFilterBtn"), mobileDrawerOverlay = document.getElementById("mobileDrawerOverlay"), mobileDrawerClose = document.getElementById("mobileDrawerClose");
+    const mLangChips = document.getElementById("mLangChips"), mGenreChips = document.getElementById("mGenreChips"), mEraChips = document.getElementById("mEraChips"), mQuickLang = document.getElementById("mQuickLang");
     function buildDrawerChips(container, items, getActive, onPick) {
-      if (!container) return;
-      container.innerHTML = "";
+      if (!container) return; container.innerHTML = "";
       items.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = `drawer-chip${getActive() === item.id ? " active" : ""}`;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = `drawer-chip${getActive() === item.id ? " active" : ""}`;
         btn.dataset.id = item.id; btn.innerHTML = `<span>${escapeHtml(item.label)}</span>`;
-        btn.addEventListener("click", () => { onPick(item.id); syncMobileDrawerUI(); });
-        container.appendChild(btn);
+        btn.addEventListener("click", () => { onPick(item.id); syncMobileDrawerUI(); }); container.appendChild(btn);
       });
     }
-
     function syncMobileDrawerUI() {
-      const curLang = languageDropdownCtrl.getId(), curGenre = genreDropdownCtrl.getId(), curEra = eraDropdownCtrl.getId();
-      mLangChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curLang));
+      const curCountry = countryDropdownCtrl.getId(), curGenre = genreDropdownCtrl.getId(), curEra = eraDropdownCtrl.getId();
+      mLangChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curCountry));
       mGenreChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curGenre));
       mEraChips?.querySelectorAll(".drawer-chip").forEach((c) => c.classList.toggle("active", c.dataset.id === curEra));
-      const langObj = LANGUAGES.find((l) => l.id === curLang) || LANGUAGES[0];
-      if (mQuickLang) mQuickLang.textContent = `🌐 ${langObj.label}`;
+      const cObj = COUNTRIES.find((l) => l.id === curCountry) || COUNTRIES[0];
+      if (mQuickLang) mQuickLang.textContent = `🌐 ${cObj.label}`;
     }
-
-    buildDrawerChips(mLangChips, LANGUAGES, () => languageDropdownCtrl.getId(), (id) => languageDropdownCtrl.setValue(id, true));
+    buildDrawerChips(mLangChips, COUNTRIES, () => countryDropdownCtrl.getId(), (id) => countryDropdownCtrl.setValue(id, true));
     buildDrawerChips(mGenreChips, GENRES, () => genreDropdownCtrl.getId(), (id) => genreDropdownCtrl.setValue(id, true));
     buildDrawerChips(mEraChips, ERAS, () => eraDropdownCtrl.getId(), (id) => eraDropdownCtrl.setValue(id, true));
     syncMobileDrawerUI();
-
     document.querySelectorAll("#mTimeChips .drawer-chip").forEach((chip) => chip.addEventListener("click", () => updateStage(Number(chip.dataset.idx), true)));
     document.querySelectorAll("#mSpotlightSeg .ui-seg-btn").forEach((btn) => btn.addEventListener("click", () => setUiSetting("spotlight", btn.dataset.value)));
     document.querySelectorAll("#mStyleSeg .ui-seg-btn").forEach((btn) => btn.addEventListener("click", () => setUiSetting("style", btn.dataset.value)));
-
     function openMobileDrawer() { if (!mobileDrawerOverlay) return; syncMobileDrawerUI(); mobileDrawerOverlay.classList.add("is-open"); mobileDrawerOverlay.setAttribute("aria-hidden", "false"); }
     function closeMobileDrawer() { if (!mobileDrawerOverlay) return; mobileDrawerOverlay.classList.remove("is-open"); mobileDrawerOverlay.setAttribute("aria-hidden", "true"); }
     mobileFilterBtn?.addEventListener("click", openMobileDrawer);
@@ -870,14 +1093,13 @@
       musicPlayer.on("error", async ({ message, song }) => {
         const targetSong = song || currentSong;
         if (targetSong && !targetSong._retriedRefresh && typeof musicManager.refreshSongLink === "function") {
-          targetSong._retriedRefresh = true;
-          setFeedback("Link nhạc cũ vừa hết hạn, đang tự động cập nhật link mới...");
+          targetSong._retriedRefresh = true; setFeedback("Link nhạc cũ vừa hết hạn, đang tự động cập nhật link mới...");
           const fresh = await musicManager.refreshSongLink(targetSong);
           if (fresh && (fresh.previewUrl || fresh.youtubeId)) { currentSong = fresh; setFeedback(""); musicPlayer.play({ song: fresh, startTime: fresh.startTime || 0, duration: stages[currentStage].sec }); return; }
         }
         renderPlayButtonState("error");
         setFeedback(`<span>${escapeHtml(message)}</span> <button class="feedback-retry" id="retryLoadBtn">Thử bài khác</button>`, "is-error");
-        document.getElementById("retryLoadBtn")?.addEventListener("click", () => loadNextRound());
+        document.getElementById("retryLoadBtn")?.addEventListener("click", () => loadNextRound(targetSong?.id));
       });
     }
 
@@ -896,9 +1118,16 @@
 
     timeChips.forEach((chip, idx) => chip.addEventListener("click", () => updateStage(idx, true)));
     skipBtn?.addEventListener("click", () => {
-      if (roundEnded || !currentSong) { loadNextRound(); return; }
+      if (roundEnded) { applyNextRoundAction(); return; }
+      if (!currentSong) { loadNextRound(); return; }
       if (currentStage < stages.length - 1) updateStage(currentStage + 1, true);
-      else { roundEnded = true; stats.streak = 0; stats.played += 1; renderStats(false); if (musicPlayer) musicPlayer.stop(); if (skipBtnLabel) skipBtnLabel.textContent = "Bài tiếp"; revealSongBanner(currentSong, false, 0); }
+      else {
+        roundEnded = true; roundWon = false; pendingProgression = null;
+        stats.streak = 0; stats.played += 1; renderStats(false);
+        if (musicPlayer) musicPlayer.stop();
+        if (skipBtnLabel) skipBtnLabel.textContent = "Chơi lại";
+        showRevealStage(currentSong, false, stages[currentStage].time, "↻ Chơi lại");
+      }
     });
     playBtn?.addEventListener("click", async () => {
       playBtn.style.transform = "scale(0.95)"; setTimeout(() => { playBtn.style.transform = ""; }, 150);
@@ -908,22 +1137,15 @@
     });
     document.addEventListener("keydown", (e) => {
       if (document.getElementById("musicManagerModal")?.classList.contains("is-open") || mobileDrawerOverlay?.classList.contains("is-open")) return;
-      if (e.code === "Space" && document.activeElement !== trackInput) { e.preventDefault(); playBtn?.click(); }
+      if (roundEnded && (e.code === "Enter" || e.code === "ArrowRight")) { e.preventDefault(); applyNextRoundAction(); return; }
+      if (e.code === "Space" && document.activeElement !== trackInput) { e.preventDefault(); if (roundEnded && musicPlayer && currentSong) { musicPlayer.setDuration(15); musicPlayer.toggle(); } else playBtn?.click(); }
       else if (e.code === "ArrowRight" && document.activeElement !== trackInput) { e.preventDefault(); skipBtn?.click(); }
     });
 
-    function doRerollAll() {
-      const randGenreIdx = Math.floor(Math.random() * GENRES.length), randEraIdx = Math.floor(Math.random() * ERAS.length);
-      const diffs = ["Easy", "Medium", "Hard", "Expert", "Impossible"];
-      selectedIndexByMode.genres = randGenreIdx; selectedIndexByMode.eras = randEraIdx;
-      genreDropdownCtrl.setValue(GENRES[randGenreIdx].id, false); eraDropdownCtrl.setValue(ERAS[randEraIdx].id, false);
-      setDifficulty(diffs[Math.floor(Math.random() * diffs.length)], false);
-      snapWheelToNearestIndex(currentMode === "genres" ? randGenreIdx : randEraIdx, false);
-      syncMobileDrawerUI(); loadNextRound();
-    }
-    document.getElementById("rerollAllBtn")?.addEventListener("click", doRerollAll);
-    document.getElementById("mQuickReroll")?.addEventListener("click", doRerollAll);
-    document.getElementById("mRerollBtn")?.addEventListener("click", () => { doRerollAll(); closeMobileDrawer(); });
+    function doRerollSong() { const prevId = currentSong ? currentSong.id : null; loadNextRound(prevId); }
+    document.getElementById("rerollAllBtn")?.addEventListener("click", doRerollSong);
+    document.getElementById("mQuickReroll")?.addEventListener("click", doRerollSong);
+    document.getElementById("mRerollBtn")?.addEventListener("click", () => { doRerollSong(); closeMobileDrawer(); });
 
     document.getElementById("menuBtn")?.addEventListener("click", () => {
       if (musicPlayer) musicPlayer.stop();
@@ -945,4 +1167,5 @@
     }
   </script>
 </body>
+
 </html>
